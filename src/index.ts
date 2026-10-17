@@ -11,9 +11,10 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import Schema from '@deepseek-ai/schemastery'
 // Type-only imports activate the cordis Context augmentations below (services
 // are read via ctx.get at runtime; only the augmentation is needed for types).
-import type {} from '@deepseek-ai/dsh-commands'
+import type { CommandDefinition } from '@deepseek-ai/dsh-commands'
 import type { AttachmentStore, ImageMediaType } from '@deepseek-ai/dsh-attachment'
 import type {} from '@deepseek-ai/dsh-skill'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
@@ -44,10 +45,30 @@ declare module '@deepseek-ai/dsh-llm' {
 }
 
 export const name = 'dsh-paper-design'
+// `skills` and `commands` are read optionally through `ctx.get`: Cordis refuses
+// to read a service off `ctx` without a matching `inject`, and hard-injecting
+// them would stop the plugin activating in a profile that lacks them. Tools and
+// the prompt section are the contract, so only those are hard dependencies.
 export const inject = ['tools', 'systemPrompt']
 
 /** Source kind carried by context this bridge defers to a parent agent. */
 const CONTEXT_SOURCE_KIND = 'paper-design'
+
+/** Default interval between connection attempts while Paper Desktop is closed. */
+const DEFAULT_RETRY_MS = 10_000
+
+/** Bridge configuration; every field is optional so the bundle patch can omit it. */
+export interface BridgeConfig {
+  /** Paper Desktop MCP endpoint. */
+  endpoint?: string
+  /** Retry interval (ms) while Paper Desktop is unavailable. */
+  retryMs?: number
+}
+
+export const Config = Schema.object({
+  endpoint: Schema.string().default(MCP_URL).description('Paper Desktop MCP endpoint.'),
+  retryMs: Schema.number().default(DEFAULT_RETRY_MS).description('Retry interval (ms) while Paper Desktop is unavailable.'),
+})
 
 /** Prompt section order inside the tool-guidance band (100–199). */
 const STANDING_SECTION_ORDER = 150
@@ -271,16 +292,90 @@ function renderAuthLine(status: { mode: string; configured: boolean; authenticat
   return `\n### Paper MCP auth\nOAuth mode; ${state}. Use /paper-auth-status for details, /paper-auth-login to (re)authenticate, /paper-auth-logout to clear tokens.\n`
 }
 
+/** Runs a callback with the attachment store resolved at call time. */
+type AttachmentsRunner = (fn: (attachments: AttachmentStore | undefined) => Promise<void>) => Promise<void>
+
+/** Outcome of one connect + discover + register attempt. */
+interface ConnectionResult {
+  ok: boolean
+  toolCount: number
+  error?: string
+}
+
+/** Filter a raw `tools/list` payload into registerable Paper tool infos. */
+function toToolInfos(rawTools: unknown): PaperToolInfo[] {
+  const infos: PaperToolInfo[] = []
+  if (!Array.isArray(rawTools)) return infos
+  for (const raw of rawTools) {
+    if (typeof raw !== 'object' || raw === null) continue
+    const entry = raw as { name?: unknown; description?: unknown; inputSchema?: unknown }
+    if (typeof entry.name !== 'string' || FILTERED_TOOLS.has(entry.name)) continue
+    if (!/^[a-zA-Z0-9_-]+$/.test(entry.name)) continue
+    const publicName = `${TOOL_PREFIX}${entry.name}`
+    const description = typeof entry.description === 'string' ? entry.description : entry.name
+    const parameters = normalizeToolSchema(entry.inputSchema) as unknown as Record<string, unknown>
+    infos.push({ rawName: entry.name, publicName, description, parameters })
+  }
+  return infos
+}
+
+/** Replace `state.tools` from the server; returns a message when the listing failed. */
+async function discoverTools(state: BridgeState): Promise<string | undefined> {
+  const listed = await state.client.listTools()
+  if (listed.error) return listed.error.message
+  state.tools = toToolInfos((listed.result as { tools?: unknown } | undefined)?.tools)
+  return undefined
+}
+
 /**
- * Apply the bridge: connect, discover tools, register them + prompt + skills.
- * Registration is gated on the attachment store only for the image-capable
- * execution path; the core tools always register so text workflows work even
- * without a mounted attachment store.
+ * Publish every discovered tool, disposing any previous registrations first so
+ * the call is idempotent and re-running it after a late connection replaces the
+ * set instead of failing on duplicate names.
+ * @returns how many tools are now registered.
  */
-export function apply(ctx: Context) {
+function registerTools(state: BridgeState, ctx: Context, withAttachments: AttachmentsRunner): number {
+  for (const dispose of state.toolDisposers) dispose()
+  state.toolDisposers = []
+  for (const info of state.tools) {
+    try {
+      state.toolDisposers.push(ctx.tools.register(createToolDefinition(state, info, withAttachments)))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      ctx.logger('dsh-paper-design').warn(`failed to register ${info.publicName}: ${message}`)
+    }
+  }
+  return state.toolDisposers.length
+}
+
+/**
+ * Connect, discover, and publish the Paper tools. Safe to call repeatedly:
+ * Paper Desktop is often started long after DSH boots, so the same path serves
+ * the initial attempt, the background retry, and `/paper-reconnect`.
+ */
+async function connectBridge(
+  state: BridgeState,
+  ctx: Context,
+  withAttachments: AttachmentsRunner,
+): Promise<ConnectionResult> {
+  const initialize = await state.client.initialize()
+  if (initialize.error) return { ok: false, toolCount: state.toolDisposers.length, error: initialize.error.message }
+  const discoveryError = await discoverTools(state)
+  if (discoveryError !== undefined) return { ok: false, toolCount: state.toolDisposers.length, error: discoveryError }
+  return { ok: true, toolCount: registerTools(state, ctx, withAttachments) }
+}
+
+/**
+ * Apply the bridge: register the prompt section, skills, and commands first so
+ * the recovery surface exists even when Paper Desktop is closed, then connect
+ * and publish tools. While the server is unreachable the plugin keeps retrying
+ * in the background, because DSH is typically booted long before Paper Desktop.
+ */
+export function apply(ctx: Context, config: BridgeConfig = {}) {
   ctx.effect(async function* () {
-    const client = new PaperMcpClient(MCP_URL)
-    const auth = new PaperAuthManager(MCP_URL)
+    const endpoint = config.endpoint ?? MCP_URL
+    const retryMs = config.retryMs ?? DEFAULT_RETRY_MS
+    const client = new PaperMcpClient(endpoint)
+    const auth = new PaperAuthManager(endpoint)
     const state: BridgeState = {
       client,
       auth,
@@ -296,35 +391,10 @@ export function apply(ctx: Context) {
     await auth.init()
     client.setAuthProvider(auth)
 
-    const initialize = await client.initialize()
-    if (initialize.error) {
-      ctx.logger('dsh-paper-design').warn(`Paper MCP unavailable at ${MCP_URL}: ${initialize.error.message}`)
-      yield () => {}
-      return
+    // Resolved per call, so an attachment store mounted later is still honored.
+    const withAttachments: AttachmentsRunner = async (fn) => {
+      await fn(resolveAttachments(ctx))
     }
-
-    const listed = await client.listTools()
-    if (listed.error) {
-      ctx.logger('dsh-paper-design').warn(`Paper tools/list failed: ${listed.error.message}`)
-      yield () => {}
-      return
-    }
-
-    const rawTools = (listed.result as { tools?: unknown } | undefined)?.tools
-    const toolInfos: PaperToolInfo[] = []
-    if (Array.isArray(rawTools)) {
-      for (const raw of rawTools) {
-        if (typeof raw !== 'object' || raw === null) continue
-        const entry = raw as { name?: unknown; description?: unknown; inputSchema?: unknown }
-        if (typeof entry.name !== 'string' || FILTERED_TOOLS.has(entry.name)) continue
-        if (!/^[a-zA-Z0-9_-]+$/.test(entry.name)) continue
-        const publicName = `${TOOL_PREFIX}${entry.name}`
-        const description = typeof entry.description === 'string' ? entry.description : entry.name
-        const parameters = normalizeToolSchema(entry.inputSchema) as unknown as Record<string, unknown>
-        toolInfos.push({ rawName: entry.name, publicName, description, parameters })
-      }
-    }
-    state.tools = toolInfos
 
     // Prompt section: standing rules always; full guide for early turns.
     const sectionDisposer = ctx.systemPrompt.section({
@@ -348,43 +418,42 @@ export function apply(ctx: Context) {
       }
     }, { global: true })
 
-    // Register tools through the tools service; image path uses ctx.get at
-    // runtime so a late-mounted attachment store is honored.
-    const withAttachments = async (fn: (attachments: AttachmentStore | undefined) => Promise<void>) => {
-      const attachments = resolveAttachments(ctx)
-      await fn(attachments)
-    }
-    for (const info of toolInfos) {
-      const definition = createToolDefinition(state, info, withAttachments)
-      try {
-        state.toolDisposers.push(ctx.tools.register(definition))
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        ctx.logger('dsh-paper-design').warn(`failed to register ${info.publicName}: ${message}`)
-      }
-    }
+    // Register skills when the profile mounts a skill registry.
+    const skillsService = ctx.get('skills')
+    const skillsDisposer = skillsService === undefined
+      ? (): void => {}
+      : applySkills(skillsService)
 
-    // Register skills.
-    const skillsDisposer = applySkills(ctx)
+    // `commands` is optional by design: a profile without the commands service
+    // must still get the tools and the prompt section.
+    const commandsService = ctx.get('commands')
+    if (commandsService === undefined) {
+      ctx.logger('dsh-paper-design').warn('commands service is not mounted; /paper-* commands are unavailable')
+    }
+    const registerCommand = (definition: CommandDefinition): (() => void) =>
+      commandsService === undefined ? (): void => {} : commandsService.register(definition)
 
-    // /paper-reconnect command.
-    const commandDisposer = ctx.commands.register({
+    // /paper-reconnect: reconnect AND republish the tools. The initial attempt
+    // may have failed because Paper Desktop was closed when DSH booted, so this
+    // must be able to publish the tools later rather than only refreshing state.
+    const commandDisposer = registerCommand({
       name: 'paper-reconnect',
-      description: 'Reconnect to the Paper Desktop MCP server and refresh guide cache + early-turn injection budget.',
+      description: 'Reconnect to the Paper Desktop MCP server, (re)register the paper_* tools, and refresh the guide cache.',
       handler: async () => {
-        const init = await client.initialize()
-        if (init.error) return { kind: 'error', text: `Paper MCP reconnect failed: ${init.error.message}` }
-        const listedAgain = await client.listTools()
-        if (listedAgain.error) return { kind: 'error', text: `Paper MCP tools/list failed: ${listedAgain.error.message}` }
+        const result = await attempt()
+        if (!result.ok) return { kind: 'error', text: `Paper MCP reconnect failed: ${result.error}` }
         state.guideText = null
         state.injectTurnsLeft = PAPER_GUIDE_INJECT_TURNS
         state.sessionTurns.clear()
-        return { kind: 'success', text: 'Paper MCP reconnected; guide cache and injection budget refreshed.' }
+        return {
+          kind: 'success',
+          text: `Paper MCP connected; ${result.toolCount} paper_* tools registered. Guide cache and injection budget refreshed.`,
+        }
       },
     })
 
     // /paper-auth-status: report the current auth state without side effects.
-    const authStatusDisposer = ctx.commands.register({
+    const authStatusDisposer = registerCommand({
       name: 'paper-auth-status',
       description: 'Show Paper MCP authentication state (unauthenticated localhost vs OAuth-configured).',
       handler: async () => {
@@ -420,7 +489,7 @@ export function apply(ctx: Context) {
 
     // /paper-auth-login: start the OAuth authorization flow (loops back to the
     // loopback receiver; the URL is also returned for the user to open).
-    const authLoginDisposer = ctx.commands.register({
+    const authLoginDisposer = registerCommand({
       name: 'paper-auth-login',
       description: 'Start the Paper MCP OAuth authorization flow (PKCE, loopback redirect).',
       handler: async () => {
@@ -447,7 +516,7 @@ ${url}`,
     })
 
     // /paper-auth-logout: drop stored tokens.
-    const authLogoutDisposer = ctx.commands.register({
+    const authLogoutDisposer = registerCommand({
       name: 'paper-auth-logout',
       description: 'Clear stored Paper MCP OAuth tokens.',
       handler: async () => {
@@ -456,7 +525,61 @@ ${url}`,
       },
     })
 
+    // Connect to Paper Desktop. DSH is normally booted long before Paper is
+    // opened, so a failed first attempt must not be terminal: keep retrying in
+    // the background and publish the tools as soon as the server answers.
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let polling = false
+    const stopPolling = (): void => {
+      polling = false
+      if (retryTimer !== undefined) {
+        clearTimeout(retryTimer)
+        retryTimer = undefined
+      }
+    }
+    const attempt = async (): Promise<ConnectionResult> => {
+      const result = await connectBridge(state, ctx, withAttachments)
+      if (result.ok) stopPolling()
+      return result
+    }
+    const scheduleRetry = (): void => {
+      if (!polling) return
+      retryTimer = setTimeout(() => {
+        retryTimer = undefined
+        void (async () => {
+          if (!polling) return
+          const result = await attempt()
+          if (result.ok) {
+            ctx.logger('dsh-paper-design').info(
+              `Paper MCP connected at ${endpoint}; registered ${result.toolCount} paper_* tools.`,
+            )
+          } else {
+            scheduleRetry()
+          }
+        })()
+      }, retryMs)
+      // A pending retry must never hold the host process open.
+      const handle = retryTimer as unknown as { unref?: () => void }
+      if (typeof handle.unref === 'function') handle.unref()
+    }
+
+    polling = true
+    const initialConnection = await attempt()
+    if (initialConnection.ok) {
+      ctx.logger('dsh-paper-design').info(
+        `Paper MCP connected at ${endpoint}; registered ${initialConnection.toolCount} paper_* tools.`,
+      )
+    } else {
+      ctx.logger('dsh-paper-design').warn(
+        `Paper MCP unavailable at ${endpoint}: ${initialConnection.error}. `
+        + 'No paper_* tools are registered yet; they appear automatically once Paper Desktop is '
+        + `running with a file open (retrying every ${retryMs}ms), or run /paper-reconnect.`,
+      )
+      scheduleRetry()
+    }
+
     yield () => {
+      stopPolling()
       for (const dispose of state.toolDisposers) dispose()
       skillsDisposer()
       commandDisposer()

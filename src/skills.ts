@@ -1,5 +1,5 @@
 /**
- * Paper design skills registered into ctx.skills.
+ * Paper design skills registered into a skill registry.
  *
  * code-to-design and design-to-code mirror the Cursor Paper plugin skill
  * bodies verbatim. paper-design is the progressive-disclosure tool-reference
@@ -11,7 +11,12 @@
  * @module dsh-paper-design/src/skills
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { SkillRegistration } from '@deepseek-ai/dsh-skill'
+
+/** The slice of the skill registry this module needs. */
+export interface SkillRegistryTarget {
+  register(skill: SkillRegistration): () => void
+}
 const CODE_TO_DESIGN = [
   "---",
   "name: code-to-design",
@@ -212,22 +217,22 @@ const PAPER_DESIGN = [
 ].join('\n')
 
 
-/** Register the three paper design skills. Returns disposers. */
-export function applySkills(ctx: Context): () => void {
+/** Register the three paper design skills. Returns a disposer. */
+export function applySkills(skills: SkillRegistryTarget): () => void {
   const disposers = [
-    ctx.skills.register({
+    skills.register({
       name: 'code-to-design',
       description: "Generate a Paper design from the project's codebase — using its tokens, styles, and components as context.",
       source: 'bundled',
       content: CODE_TO_DESIGN,
     }),
-    ctx.skills.register({
+    skills.register({
       name: 'design-to-code',
       description: "Turn a Paper design into production code using the project's existing conventions.",
       source: 'bundled',
       content: DESIGN_TO_CODE,
     }),
-    ctx.skills.register({
+    skills.register({
       name: 'paper-design',
       description: "Tool reference and progressive-disclosure index for the Paper MCP bridge (paper_* tools).",
       source: 'bundled',
