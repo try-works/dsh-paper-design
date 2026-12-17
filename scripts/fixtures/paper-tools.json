@@ -1,7 +1,8 @@
 [
   {
     "name": "open_file",
-    "description": "Open a Paper file by its ID or URL, optionally at a specific page. When called any subsequent tool calls without fileId present will target this file. Returns the same result as get_basic_info.",
+    "title": "Open file",
+    "description": "Opens a Paper file by its ID or URL. Optional pageId is applied only on the initial open; if the file is already open the page will not switch. Returns a get_basic_info response.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -9,12 +10,11 @@
         "fileId": {
           "type": "string",
           "minLength": 1,
-          "description": "The Paper file ID to open. Accepts a bare ID, a /file/<id> route path, or a full https URL pointing at the file."
+          "description": "The Paper file ID to open. Accepts a bare ID, a /file/<id> route path, or the files URL."
         },
         "pageId": {
-          "description": "The ID of a page to switch to within the file. Omit to keep the current page.",
-          "type": "string",
-          "minLength": 1
+          "description": "Optional page ID to open. Only applied when the file is not already open — if the file is already open the current page is left unchanged so the user is not pulled away from what they are looking at. A page ID in a /file/<id>/<pageId> URL passed as fileId is also accepted.",
+          "type": "string"
         }
       },
       "required": [
@@ -23,32 +23,46 @@
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
-    "name": "list_files",
-    "description": "Lists Paper files that the user has open, then files that have been recently accessed in their active team. Timestamps will be missing for files that are outside the users active team.",
+    "name": "list_resources",
+    "title": "List files and folders",
+    "description": "Lists files and folders. Each item has type \"file\" or \"folder\" and parentId, omitted for a top-level folder and for an open file that is not in the active team’s resources. Open files are listed first. `open` means the file is a desktop tab. `active` means that tab is in the foreground. Both apply only to files. `draft` means the item is in the user’s drafts. Then files and folders recently updated in the active team. Timestamps are omitted when an open file is not in the active team’s resources. Pass parentId to list only what is inside one folder. Pass a higher limit until truncated is absent before treating the list as the whole tree.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "limit": {
-          "description": "Maximum number of files to return. Defaults to 50. Files are sorted by updatedAt, most recent first.",
+          "description": "Maximum number of files and folders to return. Defaults to 50. Sorted by updatedAt, most recent first.",
           "type": "integer",
           "minimum": 1,
           "maximum": 200
+        },
+        "includeArchived": {
+          "description": "Optional. Also list archived files and folders, marked archived. Use to find IDs for unarchive_resources.",
+          "type": "boolean"
+        },
+        "parentId": {
+          "description": "Optional folder ID. Only list the files and folders directly inside this folder.",
+          "type": "string"
         }
       },
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "create_file",
-    "description": "Create a new Paper file in the user's active team and returns the new file's ID. To start working in the new file, call open_file with the returned ID.",
+    "title": "Create file",
+    "description": "Create a new Paper file in the user's active team and returns the new file's ID, name, parentId, and URL. Pass parentId to create it inside a folder; otherwise it is created in the active team's top-level folder. To start working in the new file, call open_file with the returned ID.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -60,17 +74,167 @@
         "name": {
           "description": "Optional display name for the new file.",
           "type": "string"
+        },
+        "parentId": {
+          "description": "Optional ID of the folder to create the new file in. Defaults to the active team's top-level folder. Use list_resources to find folder IDs.",
+          "type": "string"
         }
       },
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_folder",
+    "title": "Create folder",
+    "description": "Create a new folder in the file browser and returns its ID, name, parentId, and URL. Pass parentId to nest it inside another folder; otherwise it is created in the active team's top-level folder. The stored name is trimmed and capped at 500 characters.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Optional display name for the new folder. Defaults to \"Untitled project\".",
+          "type": "string"
+        },
+        "parentId": {
+          "description": "Optional ID of the folder to create the new folder in. Defaults to the active team's top-level folder. Use list_resources to find folder IDs.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "rename_resource",
+    "title": "Rename file or folder",
+    "description": "Rename a file or folder. Sets the display name shown in the file browser. Pass the file or folder ID. The stored name is trimmed and capped at 500 characters. An empty name leaves the current name unchanged. Returns the stored name and whether the resource is a file or a folder.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "resourceId": {
+          "type": "string",
+          "description": "The ID of the file or folder to rename."
+        },
+        "name": {
+          "type": "string",
+          "description": "The new display name for the file or folder."
+        }
+      },
+      "required": [
+        "resourceId",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "archive_resources",
+    "title": "Archive files and folders",
+    "description": "Archive files and folders. Archiving a folder also archives everything inside it. Archived items move to the Archive page in the file browser and are only returned by list_resources with includeArchived. Use unarchive_resources to restore them. Every ID is checked first: if any of them cannot be archived, nothing is archived. Team files and the user's drafts are saved separately, so if saving one fails, the error lists the items that were still archived. Returns the archived items.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "resourceIds": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The IDs of the files and folders to archive. Use list_resources to find IDs."
+        }
+      },
+      "required": [
+        "resourceIds"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "unarchive_resources",
+    "title": "Unarchive files and folders",
+    "description": "Unarchive files and folders. Unarchiving a folder also unarchives everything inside it. An item whose folder is still archived is moved to the top-level folder, unless that folder is also being unarchived. Every ID is checked first: if any of them cannot be unarchived, nothing is unarchived. Team files and the user's drafts are saved separately, so if saving one fails, the error lists the items that were still unarchived. Returns the unarchived items with the parentId each one ended up in.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "resourceIds": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The IDs of the archived files and folders to unarchive. Use list_resources with includeArchived to find IDs."
+        }
+      },
+      "required": [
+        "resourceIds"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "move_resources",
+    "title": "Move files and folders",
+    "description": "Move files and folders into another folder. A folder moves with everything inside it, so pass a folder or items inside it, not both. Items can only move within the same place: team files stay in the team, drafts stay in the user's drafts. Every ID is checked first: if any of them cannot be moved, nothing is moved. Returns the moved items. Items already in the folder are listed separately and left as they are.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "resourceIds": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The IDs of the files and folders to move. Use list_resources to find IDs."
+        },
+        "parentId": {
+          "type": "string",
+          "description": "The ID of the folder to move them into. Use list_resources to find folder IDs."
+        }
+      },
+      "required": [
+        "resourceIds",
+        "parentId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "create_page",
-    "description": "Creates a new page in either the active file or an explicit file if fileId is provided, and returns its ID. Does not switch to the new page — call open_file with the fileId and the returned pageId to start working in it.",
+    "title": "Create page",
+    "description": "Creates a new page in the file and returns its ID. The page is added after the page the user is viewing; use arrange_pages to move it. To work on the new page use the returned pageId in subsequent tool calls.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -79,106 +243,295 @@
           "description": "Optional display name for the new page (shown in the page list). Defaults to \"Page N\".",
           "type": "string"
         },
+        "icon": {
+          "description": "Icon shown in place of the default page icon in the page list. Icons are decorative and do not change page behavior. About some icons: arrow: Depicts a thick arrow pointing to the right. May be used to indicate the key page in a file, as it points towards the page name in the page list, helping it stand out from other pages. design: Depicts a pencil crossed over a ruler. paper: Depicts a piece of crumpled paper. May be used to indicate previous drafts or discarded work that is no longer relevant.",
+          "type": "string",
+          "enum": [
+            "arrow",
+            "padlock",
+            "check",
+            "cross",
+            "info",
+            "question",
+            "design",
+            "vector",
+            "images",
+            "table",
+            "presentation",
+            "blueprint",
+            "swatches",
+            "bar-chart",
+            "line-chart",
+            "pie-chart",
+            "paper"
+          ]
+        },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
+      "required": [
+        "fileId"
+      ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "update_pages",
+    "title": "Update pages",
+    "description": "Change the name and/or icon of one or more pages in the file. Does not switch which page the user is viewing. Supports batch updates in a single call.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "updates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pageId": {
+                "type": "string",
+                "description": "The ID of the page to update. Use get_basic_info to list pages."
+              },
+              "name": {
+                "description": "The new display name for the page (shown in the page list). Omit to leave it unchanged.",
+                "type": "string"
+              },
+              "icon": {
+                "description": "Icon shown in place of the default page icon in the page list. Icons are decorative and do not change page behavior. About some icons: arrow: Depicts a thick arrow pointing to the right. May be used to indicate the key page in a file, as it points towards the page name in the page list, helping it stand out from other pages. design: Depicts a pencil crossed over a ruler. paper: Depicts a piece of crumpled paper. May be used to indicate previous drafts or discarded work that is no longer relevant. Omit to leave it unchanged, or pass null to restore the default page icon.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "arrow",
+                      "padlock",
+                      "check",
+                      "cross",
+                      "info",
+                      "question",
+                      "design",
+                      "vector",
+                      "images",
+                      "table",
+                      "presentation",
+                      "blueprint",
+                      "swatches",
+                      "bar-chart",
+                      "line-chart",
+                      "pie-chart",
+                      "paper"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "pageId"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Array of page updates. Each item specifies a page ID and the fields to change."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "updates",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "arrange_pages",
+    "title": "Arrange pages",
+    "description": "Reorder the page list and add or remove dividers in one call. Dividers are visual separators between groups of pages. Pass the complete new order; the call is rejected without changes if it misses an item or lists an unknown or repeated ID, which also happens when pages were added or removed since you read the list. Pages are never deleted. Does not switch which page the user is viewing. Returns the resulting page list, including the IDs of new dividers.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "divider"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "description": "The complete page list in its new order: every page and divider ID from get_basic_info exactly once, except dividers listed in removeDividerIds. Put { \"type\": \"divider\" } where a new divider should go."
+        },
+        "removeDividerIds": {
+          "description": "IDs of existing dividers to remove.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "order",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_basic_info",
-    "description": "Get essential context about the current design: file name, page name, node count, artboards with their dimensions, font families used, a compact list of design tokens.\nCall get_basic_info first to understand the canvas situation.\n- worldX/worldY properties are the world position of the node\n- x/y properties are the relative position of the node within its parent",
+    "title": "Get file overview",
+    "description": "Get essential context about the current design: file name, page name, node count, artboards with their dimensions, font families used, a compact list of design tokens.\nCall get_basic_info first to understand the canvas situation.\n- Match tokens by purpose using their type, name and any source reference. Equal values alone can be misleading, especially for spacing and radius.\n- When no fileId is provided the file the user is viewing is used.\n- Pass pageId to inspect a specific page; omit to use the page the user is viewing.\n- worldX/worldY properties are the world position of the node\n- worldX/worldY/width/height are null when the size or position depends on layout (e.g. fit-content, flex children) and the node was not measured (i.e. the page is inactive)\n- pages lists the page list in display order: pages (type \"page\") and dividers (type \"divider\"), which separate groups of pages and have no canvas, so their IDs cannot be used as pageId\n- the page with isActive is what the user sees and controls, and it can change while you work if the user switches pages\n- you can work on other pages without disrupting the user by passing their pageId to page-scoped tools (create_artboard, export, get_basic_info); tools that take a nodeId act on whichever page the node lives on\n- components lists every component in the file. Import one by its id, and read its code and props with get_jsx_component. For linked components, link.filePath or link.importSource tells you where to check the source. Read the full link with get_jsx_component\n- guides lists the guides to read for what this file has, e.g. \"components/using\" when it has components",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
+        "pageId": {
+          "description": "The page ID that the tool should operate on. When omitted the active page will be used. The active page can change between tool calls, prefer passing explicit page IDs.",
+          "type": "string"
+        },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
+          "description": "The file ID that the tool should operate on. When omitted the file the user is viewing is used.",
           "type": "string"
         }
       },
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_selection",
-    "description": "Get detailed information about the currently selected nodes, including IDs, names, component types, size, and which artboard they belong to.",
+    "title": "Get selection",
+    "description": "Get detailed information about the currently selected nodes, including IDs, names, component types, size, and which artboard they belong to. When no fileId is provided the file the user is viewing is used. For an instance, instanceOf names its component.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
+          "description": "The file ID that the tool should operate on. When omitted the file the user is viewing is used.",
           "type": "string"
         }
       },
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_node_info",
-    "description": "Get detailed information about a specific node by ID, including its size, visibility, lock state, parent, children IDs, text content (for text nodes), and the node's worldX/worldY (world position) and x/y (relative to parent). Returns an error if the node does not exist.",
+    "title": "Get node info",
+    "description": "Get detailed information about nodes by ID, including each node's size, visibility, parent, children IDs, text content (for text nodes), and worldX/worldY (world position) and x/y (relative to parent).\n- When the node has a generated image, also returns imageGeneration.status (processing / ready / error) and imageGeneration.output (raster / svg) — poll this to know when generation completes.\n- Raster fills are read with get_fill_image; SVG output is read with get_jsx.\n- x/y/worldX/worldY/width/height are null when the size or position depends on layout (e.g. fit-content, flex children) and the node was not measured (i.e. the page is inactive)\n- textContent is plain text only; use get_jsx to view inline text formatting.\n- For a component or an instance of one, codeComponent or instanceOf is the component it renders: its id, and the props it takes as TypeScript. get_jsx prints the props the node passes.\n- Pass up to 100 IDs in nodeIds; returns { nodes, notFound }, and the nodes share a 500-child ID limit.\n- Returns an error if none of the nodes exist.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
-        "nodeId": {
-          "type": "string",
-          "description": "The ID of the node to inspect"
+        "nodeIds": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs of the nodes to inspect, up to 100 in one call."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeId"
+        "nodeIds",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_children",
-    "description": "Get the direct children of a node. Returns a list of child nodes with their IDs, names, component types, how many children each has, and each child's worldX/worldY (world position) and x/y (relative to parent). Returns an error if the node does not exist.",
+    "title": "Get child nodes",
+    "description": "Get the direct children of one or more nodes.\n- Returns a list of child nodes with their IDs, names, component types, how many children each has, and each child's worldX/worldY (world position) and x/y (relative to parent)\n- For a child that is an instance, instanceOf names its component\n- x/y/worldX/worldY are null when the size or position depends on layout (e.g. fit-content, flex children) and the node was not measured (i.e. the page is inactive)\n- Pass up to 50 parent IDs in nodeIds; returns { parents, notFound }, and the parents share a 500-child limit.\n- Returns an error if none of the nodes exist.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
-        "nodeId": {
-          "type": "string",
-          "description": "The ID of the parent node to get children from"
+        "nodeIds": {
+          "minItems": 1,
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs of the parent nodes to list children from, up to 50 in one call."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeId"
+        "nodeIds",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_screenshot",
-    "description": "Capture a screenshot of a specific node by ID. Returns the image as base64-encoded data. Images are automatically capped to fit API size limits. Defaults to 1x scale which is sufficient for verifying layout, spacing, and visual appearance. Use scale=2 only when you need to read small text or inspect fine visual details. Capture child nodes when needing higher resolution screenshots.",
+    "title": "Take screenshot",
+    "description": "Capture a screenshot of a specific node by ID. Returns the image as base64-encoded data. Images are automatically capped to fit API size limits. Defaults to 1x scale which is sufficient for verifying layout, spacing, and visual appearance. Use scale=2 only when you need to read small text or inspect fine visual details. Capture child nodes or pass region when needing higher resolution screenshots.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -187,121 +540,272 @@
           "type": "string",
           "description": "The ID of the node to capture"
         },
-        "transparent": {
-          "description": "Defaults to false. Whether the image should have a transparent background. If true, returns a PNG; otherwise, returns a JPEG. PNG files are larger.",
-          "type": "boolean"
-        },
         "scale": {
-          "description": "Render scale factor. 1 (default) for layout checks and general visual understanding. 2 for reading small text or inspecting fine details.",
+          "description": "Render scale factor from 0.5 to 2. 0.5 for a quick overview of large frames. 1 (default) for layout checks and general visual understanding. 2 for reading small text or inspecting fine details.",
           "type": "number"
         },
+        "region": {
+          "description": "Capture only this rectangle instead of the whole node, to see part of a large node at full size. In pixels at scale 1, measured from the top-left of the full screenshot. A region that runs past the edge is clipped.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeId"
+        "nodeId",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_jsx",
-    "description": "Get the JSX code representation of a node and its descendants. Supports two styling formats: Tailwind CSS classes (default) or inline styles.",
+    "title": "Get JSX",
+    "description": "Get the JSX code representation of a node and its descendants. Supports two styling formats: inline styles (default) or Tailwind CSS classes. Elements have an id attribute with their node ID to target them for edits. Component nodes and instances print as their component with their props and imports, e.g. `<Card title=\"Buy\"><b /></Card>`, which write_jsx takes back as instances. An instance's overrides aren't props, so they're listed in a comment in its tag, and writing the JSX back doesn't keep them. Takes a node's ID. For code for the user's codebase, use export_jsx.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "nodeId": {
           "type": "string",
-          "description": "The ID of the node to generate JSX from"
+          "description": "The ID of the node to generate JSX from."
         },
-        "format": {
-          "description": "Style format: \"tailwind\" (default) uses Tailwind classes with inline fallback, \"inline-styles\" uses pure inline styles",
+        "styles": {
+          "description": "How styles print: \"inline\" (default) uses inline styles, \"tailwind\" uses Tailwind classes with inline fallback. Note: write_jsx only takes inline styles.",
           "type": "string",
           "enum": [
-            "tailwind",
-            "inline-styles"
+            "inline",
+            "tailwind"
           ]
         },
+        "includeRootPositioning": {
+          "description": "Keep the root element's absolute position from the canvas (position/top/left/right/bottom) (default false). By default these are stripped so the JSX is portable and safe to reuse as a template; use get_node_info for the node's coordinates. Note: a component node or instance prints as its component, without a position.",
+          "type": "boolean"
+        },
+        "expandInstances": {
+          "description": "Print component nodes and instances as the layers they render, with their IDs, instead of as their component (default false). Writing that back replaces them with plain layers.",
+          "type": "boolean"
+        },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeId"
+        "nodeId",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
-    "name": "get_tree_summary",
-    "description": "Get a compact text summary of a node's subtree hierarchy. Returns an indented tree showing each node's component type, name, ID, and dimensions. Much cheaper than getJSX for understanding structure — use this for orientation before diving into specific nodes. Returns an error if the node does not exist.",
+    "name": "get_jsx_component",
+    "title": "Get component JSX",
+    "description": "Get a component's code: the props it takes and what it renders. Read it before placing instances of a component you don't know, and edit it to update the component with write_jsx_component. Keep the `$id`s on its elements when editing it, as the overrides on what its instances render are kept under them. Takes a component's ID, e.g. \"Ca1\", which get_basic_info lists. For the JSX of a node, e.g. an instance with the props it passes, use get_jsx. For code for the user's codebase, use export_jsx_component. If present, the source link appears beside the code. Check that it still identifies the same component before syncing.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "type": "string",
+          "description": "The ID of a component, e.g. \"Ca1\", not of an instance of it. What an instance renders with its props is read with get_jsx."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "componentId",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "export_jsx",
+    "title": "Export JSX",
+    "description": "Export a node and its descendants as code for the user's codebase: one module with the components it uses as functions, and the node as the default export, or a code component exported as its code exports it. Instances with nested overrides print as what they render. Its elements have no id attribute: to read or edit a design in Paper, use get_jsx. Takes a node's ID. To export a component by its ID, use export_jsx_component. A block beside the code lists source links and, in code order, the component and overrides of each instance printed as what it renders. Before reusing a linked component, check that its export supports the props and overrides shown here.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "nodeId": {
           "type": "string",
-          "description": "The ID of the root node to summarize"
+          "description": "The ID of the node to export."
+        },
+        "styles": {
+          "description": "How styles print: \"inline\" (default) uses inline styles, \"tailwind\" uses Tailwind classes with inline fallback. Code components and their instance overrides use inline styles in both modes.",
+          "type": "string",
+          "enum": [
+            "inline",
+            "tailwind"
+          ]
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "nodeId",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "export_jsx_component",
+    "title": "Export component JSX",
+    "description": "Export a component as code for the user's codebase: one module with the components it uses as functions, and the component exported as its code exports it, named or default. To read or edit a component in Paper, use get_jsx_component. Takes a component's ID, e.g. \"Ca1\", which get_basic_info lists. To export a node, e.g. a screen that uses it, use export_jsx. Source links come in their own block beside the code. Before reusing a linked component, check its export and compare its API with the Paper component.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "type": "string",
+          "description": "The ID of a component, e.g. \"Ca1\", not of an instance of it. A node, e.g. a screen that uses it, is exported with export_jsx."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "componentId",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_tree_summary",
+    "title": "Get tree summary",
+    "description": "Get a compact text summary of the subtree hierarchy under one or more nodes.\n\n- Returns an indented tree showing each node's component type, HTML tag (when it has one, e.g. `<button>`), name, ID, and dimensions\n- An instance is tagged with its component, e.g. [instance of Ca1], and a layer with an override with [override]\n- Sizes are swapped with a question mark '?' when the size depends on layout and the node is not measured\n- Text layers show their first 60 characters, with line breaks as \\n. A ... after the closing quote means the text was cut; get_node_info returns the full text.\n- Much cheaper than getJSX for understanding structure — use this for orientation before diving into specific nodes.\n- Pass up to 20 root IDs in nodeIds; returns { summaries, notFound }, and the subtrees share the 1000-node limit.\n- Returns an error if none of the nodes exist.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "nodeIds": {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs of the root nodes to summarize, up to 20 in one call."
         },
         "depth": {
           "description": "Maximum depth to traverse (default 3, max 10). Nodes beyond this depth show a child count hint instead.",
           "type": "number"
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeId"
+        "nodeIds",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_computed_styles",
-    "description": "Get the computed CSS styles for one or more nodes. Returns a map of nodeId to CSSProperties object. Supports batch requests.",
+    "title": "Get computed styles",
+    "description": "Get the computed CSS styles for one or more nodes, plus fill and stroke on SVG shapes. Returns a map of nodeId to CSSProperties object. Supports batch requests.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "nodeIds": {
+          "minItems": 1,
+          "maxItems": 100,
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "Array of node IDs to get styles from"
+          "description": "Array of node IDs to get styles from, up to 100 in one call."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeIds"
+        "nodeIds",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_fill_image",
-    "description": "Extract the image data from a node that has an image fill. Returns the image as base64-encoded JPEG data optimized for AI consumption. Large images are automatically resized to fit within API size limits. The original image URL is included in the metadata if you need the full-quality source. Returns an error if the node does not exist, or a message if the node has no image fill.",
+    "title": "Get fill image",
+    "description": "See the image in a node's image fill at its original resolution: use it to read text or fine detail inside an image, which a screenshot of a small image can't show, or to export the image. Returns the image as base64-encoded JPEG data optimized for AI consumption. Large images are automatically resized to fit within API size limits. The original image URL is included in the metadata if you need the full-quality source. Returns an error if the node does not exist, or a message if the node has no image fill, is an SVG (use get_jsx), or the image is still generating (poll get_node_info to know when it completes).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -311,28 +815,36 @@
           "description": "The ID of the node containing an image fill"
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeId"
+        "nodeId",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "find_nodes",
-    "description": "Find nodes by computed style and/or text content — useful for locating everything using a given token, literal value, or piece of copy before a bulk update. Searches the whole page, or pass nodeId to scope to a node and its descendants. Pass `filters`, `textValue`, or both (AND).\n`filters` are `{ styleName, styleValue }` matchers combined with AND (color is X AND fontSize is Y). `styleValue` may be a literal (\"#ff0000\", \"16px\") or a token (\"--color-primary\"). Both fields accept \"*\" wildcards and colors match by equivalence (\"#ccc\" == \"rgb(204, 204, 204)\"). A literal color query also finds token-bound usages (reported as the `var(--token)` reference), so to migrate a raw color to a token you can search the color directly. Omit one field to match any property or any value.\n`textValue` matches Text node content, case-insensitive, with \"*\" wildcards anchored to the whole value (\"Submit\", \"Get *\", \"*started*\").\nEach result has its ID, name, component, and a `matched` array of the `{ styleName, styleValue }` / `{ textValue }` entries that satisfied the query; for a color or token found inside a composite value (gradient/border), `styleValue` is the matched fragment, not the whole value.",
+    "title": "Find nodes",
+    "description": "Find nodes by computed style and/or text content — useful for locating everything using a given token, literal value, or piece of copy before a bulk update. Searches every page in the file by default. Pass pageId to search a whole page, or nodeId to search a node and its descendants; nodeId takes priority. Pass `filters`, `textValue`, or both (AND).\n`filters` are `{ styleName, styleValue }` matchers combined with AND (color is X AND fontSize is Y). `styleValue` may be a literal (\"#ff0000\", \"16px\") or a token (\"--color-primary\"). Both fields accept \"*\" wildcards and colors match by equivalence. A literal color query also finds token-bound usages (reported as the `var(--token)` reference), so to migrate a raw color to a token you can search the color directly. Omit one field to match any property or any value.\n`textValue` matches Text node content, case-insensitive, with \"*\" wildcards anchored to the whole value (\"Submit\", \"Get *\", \"*started*\").\nEach result has its ID, name, component, and a `matched` array of the `{ styleName, styleValue }` / `{ textValue }` entries that satisfied the query; for a color or token found inside a composite value (gradient/border), `styleValue` is the matched fragment, not the whole value.\nEach result also has `parentId`, `artboardId` and `location` (the page when searching every page, the artboard, then named ancestors). `total` counts every match; when results are capped and span several artboards, `byArtboard` counts matches per artboard so you can narrow with nodeId.\n`componentId` matches definitions (`codeComponent`) and instances (`instanceOf`) in `matched`. `instanceCount` counts every node with an `instanceOf` match, including nested ones.\nIf A returns B as its root, a B search matches the A node. Use get_jsx_component on A to see the props it passes to B.\n`renderedBy` identifies the placed component node or instance rendering a match. To replace the match, edit that code instead of using write_jsx.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
+        "pageId": {
+          "description": "Optional. Search every node on this page. Omit (along with nodeId) to search every page in the file. Use get_basic_info to list the pages.",
+          "type": "string"
+        },
         "nodeId": {
-          "description": "Restrict the search to this node and its descendants. Omit to search the whole page.",
+          "description": "Optional. Search this node and its descendants instead of a whole page or the whole file. Takes priority over pageId.",
           "type": "string"
         },
         "textValue": {
@@ -347,7 +859,7 @@
             "type": "object",
             "properties": {
               "styleName": {
-                "description": "CSS property to match, e.g. \"background-color\" or \"fontSize\". \"*\" wildcard (\"border-*\"). Omit to match any property.",
+                "description": "CSS property to match, e.g. \"background-color\", \"fontSize\", or SVG \"fill\" / \"stroke\". \"*\" wildcard (\"border-*\"). Omit to match any property.",
                 "type": "string"
               },
               "styleValue": {
@@ -358,19 +870,29 @@
             "additionalProperties": false
           }
         },
-        "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
+        "componentId": {
+          "description": "Match the component node and instances of this code component, by the ID get_basic_info lists, e.g. \"Ca1\". Includes instances that other components render. AND-combined with `textValue` and `filters`.",
           "type": "string"
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
+      "required": [
+        "fileId"
+      ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "list_comment_threads",
+    "title": "List comment threads",
     "description": "List visible comment threads in the open file as compact summaries. A comment thread is a conversation pinned to a node: a first message plus reply messages, each with its own author, and an \"open\" or \"resolved\" workflow status. Lists only open (unresolved) threads by default. Use this first to discover relevant discussion, then call get_comment_thread for full replies. If you are tasked and fully addressing a thread's feedback, mark it done with set_comment_thread_status. Supports page, node, status, author, search, sort, and pagination filters. User ID filters accept \"current-user\" for the signed-in user. Deleted threads/messages are never returned.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -453,19 +975,25 @@
           "maximum": 1000
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
+      "required": [
+        "fileId"
+      ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_comment_thread",
-    "description": "Get full details for one visible comment thread, including its open/resolved status, all reply messages, reactions, attachments, page context, and pinned node context. Works for any status. Call list_comment_threads first when you do not already know the commentThreadId. Deleted threads/messages are never returned.",
+    "title": "Get comment thread",
+    "description": "Get full details for one visible comment thread, including its open/resolved status, all reply messages, reactions, attachments (each with a public URL you can fetch to view the file), page context, and pinned node context. Works for any status. Call list_comment_threads first when you do not already know the commentThreadId. Deleted threads/messages are never returned.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -476,21 +1004,25 @@
           "description": "The ID of the comment thread to read."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "commentThreadId"
+        "commentThreadId",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "list_comment_thread_authors",
+    "title": "List comment authors",
     "description": "List every user who has started a comment thread or written a visible message in the open file, with their user ID, display name, activity counts, and last activity time. Use this to resolve a person's name to a userId before filtering list_comment_threads by participantUserId or threadAuthorUserId. Deleted threads/messages are never counted.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -501,18 +1033,24 @@
           "type": "string"
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
+      "required": [
+        "fileId"
+      ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "set_comment_thread_status",
+    "title": "Resolve or reopen comment thread",
     "description": "Set the workflow status of one comment thread to \"resolved\" or \"open\". Resolve a thread once its feedback has been fully addressed in the design — this is how you mark review comments as done. Reopen a resolved thread if more work turns out to be needed. Use list_comment_threads or get_comment_thread to find the commentThreadId.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -532,23 +1070,27 @@
           "description": "The new workflow status. Set \"resolved\" once the feedback is fully addressed; set \"open\" to reopen."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
         "commentThreadId",
-        "status"
+        "status",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_font_family_info",
-    "description": "Get information about whether a font family is available to the user and detailed information about all weights and styles in the family. This tool looks up fonts on the user's machine and Google Fonts.",
+    "title": "Get font family info",
+    "description": "Get information about whether a font family is available in a file and all weights and styles in the family. This tool looks up fonts on the user’s machine and Google Fonts. It also reports families the file already uses that are not installed here. They can be used as usual, their text just displays in a fallback font in this environment. Each family lists groups of styles that share the same italicization, width, and variable axes.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -559,27 +1101,35 @@
             "type": "string"
           },
           "description": "Names of the font families to look up."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "familyNames"
+        "familyNames",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_guide",
-    "description": "Read a detailed guide on a specific topic. Call with topic \"paper-mcp-instructions\" before using other Paper tools for best results. Guides provide step-by-step workflows for design quality, review checkpoints, and specialized tasks.",
+    "title": "Get guide",
+    "description": "Read a detailed guide on a specific topic. Call with topic \"paper-mcp-instructions\" before using other Paper tools for best results. Other topics: \"mobile-status-bar\", \"figma-import\", \"image-generation\", \"components/using\", \"components/creating\", \"components/extracting\", \"components/breaking-changes\", \"components/shaders\".",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "topic": {
           "type": "string",
-          "description": "The guide topic to read. Available topics:\n\"paper-mcp-instructions\" — Step-by-step guide to using the Paper MCP server to its max power\n\"mobile-status-bar\" — Paste-ready status bar markup for mobile artboards\n\"figma-import\" — Step-by-step workflow for bringing Figma designs into Paper"
+          "description": "The guide topic to read. Available topics:\n\"paper-mcp-instructions\" — Step-by-step guide to using the Paper MCP server to its max power\n\"mobile-status-bar\" — Paste-ready status bar markup for mobile artboards\n\"figma-import\" — Step-by-step workflow for bringing Figma designs into Paper\n\"image-generation\" — How to generate AI images inside write_jsx, update_styles, and create_artboard via paper-gen:// URLs\n\"components/using\" — Read before placing, changing or removing instances of components, or editing a design that has components\n\"components/creating\" — Read before writing or changing a component's code with write_jsx_component, including a component brought in from a codebase or synced with one: the prop types it can declare and what it can and can't do\n\"components/extracting\" — Read before turning layers built by hand into components, e.g. a block that repeats across screens, or switching them over to a component the file already has\n\"components/breaking-changes\" — Read before a change to a component that reaches its instances: renaming or removing a prop, changing its type, or replacing, merging or splitting components\n\"components/shaders\" — Read before placing a shader: how shaders are used, and the props each has by name. One shader's props in full are in \"components/shaders/<Name>\", e.g. \"components/shaders/MeshGradient\""
         }
       },
       "required": [
@@ -588,16 +1138,23 @@
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "export",
-    "description": "Export nodes as image or video files. Unless the user specifies, do not override the default export settings.",
+    "title": "Export nodes",
+    "description": "Export nodes as image or video files. Unless the user specifies, do not override the default export settings. Returns each export's file path, or on Paper's remote MCP server a download link that works for 24 hours. PDF exports require Paper Desktop.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
+        "pageId": {
+          "description": "The page ID that the tool should operate on. When omitted the active page will be used. The active page can change between tool calls, prefer passing explicit page IDs.",
+          "type": "string"
+        },
         "type": {
           "description": "Export type, defaults to \"image\".",
           "type": "string",
@@ -611,7 +1168,7 @@
             {
               "type": "string",
               "const": "nodes-with-exports-only",
-              "description": "Exports all nodes that are already marked to export explicitly set in the file."
+              "description": "Exports all nodes on the target page that already have export settings. Uses pageId when provided, otherwise the page the user is viewing. Ignored when exporting explicit node IDs."
             },
             {
               "type": "object",
@@ -632,8 +1189,10 @@
                         "pdf",
                         "png",
                         "svg",
+                        "webm",
                         "webp"
-                      ]
+                      ],
+                      "description": "Format to export the node as. SVG exports are only supported for SVG nodes. For video, use \"mp4\" (opaque, page background) or \"webm\" (transparent)."
                     },
                     "scale": {
                       "type": "string",
@@ -680,22 +1239,26 @@
           ]
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodes"
+        "nodes",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "export_combined_pdf",
-    "description": "Export multiple nodes combined into a single PDF file, one page per node. Pages are auto-ordered by canvas position (top-to-bottom, then left-to-right). Use this instead of \"export\" when the user wants the nodes merged into one PDF rather than separate files. The quality and resampling used is the highest of any existing PDF export settings found on individual nodes.",
+    "title": "Export combined PDF",
+    "description": "Requires Paper Desktop. Export multiple nodes combined into a single PDF file, one page per node. Pages are auto-ordered by canvas position (top-to-bottom, then left-to-right). Use this instead of \"export\" when the user wants the nodes merged into one PDF rather than separate files. The quality and resampling used is the highest of any existing PDF export settings found on individual nodes.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -709,22 +1272,177 @@
           "description": "Node IDs to combine into a single PDF, one page per node. Pages are auto-ordered by top-to-bottom then left-to-right canvas position."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeIds"
+        "nodeIds",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "write_jsx",
+    "title": "Write JSX to canvas",
+    "description": "Writes designs and instances of components from JSX.\nIMPORTANT: Write incrementally, one visual item per call, e.g. a header, a list row or a button bar. The user sees you write on the canvas in real-time. For repeated elements, create the container, then add each item in its own call or duplicate the first.\n\n- JSX as the last statement writes nodes: `<div style={{ display: 'flex', gap: 12 }}><p style={{ fontSize: 14 }}>Hi</p></div>`. Wrap several roots in a fragment: `<><a /><b /></>`\n- Import components by their ID to create instances: `import Button from 'paper:components/<componentId>';\\n<Button label=\"Buy\" />`\n- To change a placed instance, use update_props, or pass `slot` to fill one of its slots. To change a component, use write_jsx_component\n- Before placing instances, read \"components/using\" with get_guide. For shaders, read \"components/shaders\".\n\n## Styles\n\n- Inline style objects. Use design tokens as CSS variables if available, e.g. `color: 'var(--color-primary)'`\n- Lay out with flex, padding and gap so content reflows. Use absolute position for decorative or overlapping elements, not content that flows. Don't cover the whole artboard with one, it blocks the cursor\n- No margin, display: inline, display: grid or tables. display: block only for simple elements, not containers whose children flow\n- Assume border-box sizing. Use <pre> or whiteSpace: 'pre' for code, with line breaks as <br />, as JSX joins lines\n- Format parts of text with <span style={{ … }}>, see \"Inline formatting\" in the main guide\n- No emojis as icons, use SVGs or images\n- Name layers with the layer-name attribute, e.g. `<div layer-name=\"Hero\">`\n- Local images use absolute paper-asset:// paths, e.g. `<img src=\"paper-asset:///Users/name/image.svg\" />`\n- paper-gen:// URLs generate AI images. ONLY if the user asked; read the \"image-generation\" guide first\n- Local and generated images only work in designs. In components, including props and slots passed to instances, they render as missing images",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "jsx": {
+          "type": "string",
+          "description": "JSX as the last statement, e.g. elements and instances of imported components. Components are written with write_jsx_component."
+        },
+        "targetNodeId": {
+          "type": "string",
+          "description": "The ID of the target node. In \"insert-children\" mode, new nodes are added as children of this node. In \"replace\" mode, this node is removed and replaced."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "insert-children",
+            "replace"
+          ],
+          "description": "\"insert-children\" adds the nodes as children of the target node. \"replace\" removes the target node and puts the nodes in its place."
+        },
+        "slot": {
+          "description": "Writes into this slot of the component instance at targetNodeId, e.g. \"children\" or \"icon\". \"insert-children\" adds the nodes to the slot after its layers, \"replace\" puts them in place of its layers. The instance is kept.",
+          "type": "string"
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "jsx",
+        "targetNodeId",
+        "mode",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "write_jsx_component",
+    "title": "Write component",
+    "description": "Creates or updates a component from a module with one function component.\nLink with set_component_link only when you've verified a compatible export in the codebase or package. Leave visual references unlinked and report their sources.\nIt adds nothing to the canvas. Place instances of it with write_jsx by importing it from 'paper:components/<componentId>'.\nRead \"components/creating\" with get_guide before writing or updating a component.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "jsx": {
+          "type": "string",
+          "description": "A module with one exported function component. To update a component, edit the code get_jsx_component returns for it, keeping its `$id`s."
+        },
+        "componentId": {
+          "description": "The ID of a component to update in place, keeping its id and instances. Omit to create one.",
+          "type": "string"
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "jsx",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "set_component_link",
+    "title": "Link component to codebase",
+    "description": "Links a Paper component to a reusable repo or package export, or clears the link with null.\nPaper can't inspect your checkout. Before linking, verify the export and check a call site or example. Confirm that the required inputs and styles let you render the content and states shown in Paper.\nIf you can't verify a match, skip linking and report any sources you used. See \"components/creating\" for linking and sync instructions.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "type": "string",
+          "description": "The ID of a component, e.g. \"Ca1\"."
+        },
+        "link": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "exportName": {
+                  "type": "string",
+                  "description": "Use the export name at the source import path, e.g. \"Button\" for `import { Button } from \"@acme/ui\"` or \"default\" for `import Button from \"@acme/ui/button\"`. Use the source code to decide, since Paper uses default import syntax for both."
+                },
+                "importSource": {
+                  "description": "A package, alias, or plain HTTPS URL copied from an import any file in the codebase can use, e.g. \"@/components/ui/button\", \"@acme/ui/button\" or \"@mui/material\". Omit this field for relative imports, ~user paths, private URLs, or URLs with a query or fragment.",
+                  "type": "string"
+                },
+                "version": {
+                  "description": "For a component from the package in importSource, the version installed, e.g. \"5.15.0\" from the package's own package.json, not a range like \"^5.15.0\".",
+                  "type": "string"
+                },
+                "filePath": {
+                  "description": "Path to the component implementation from the repo root, e.g. \"packages/ui/src/Button.tsx\". Omit it for a package installed from outside the repo.",
+                  "type": "string"
+                },
+                "repoUrl": {
+                  "description": "The SSH URL of the repo filePath is in, e.g. \"git@github.com:acme/web.git\", from `git remote get-url origin`. For an https remote, write it the same way: https://gitlab.com/acme/web.git is \"git@gitlab.com:acme/web.git\". Leave it out when the repo has no remote.",
+                  "type": "string"
+                },
+                "commit": {
+                  "description": "The commit of the file you read, e.g. from `git rev-parse --short=8 HEAD`, or a pull request's when you read it from there. Leave it out while the file has uncommitted changes.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "exportName"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Replaces the entire link. It needs filePath for code in the repo, importSource for a component from a package, or both. To update it, read the current link with get_jsx_component and include every field you want to keep. Pass null to unlink."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "componentId",
+        "link",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "write_html",
-    "description": "IMPORTANT: Write incrementally. The user sees you write on the canvas in real-time. Show them visual progress every few seconds.\nEach write_html call should create one visual item: a header, a single list row, a button bar, or a paragraph block.\nEven simple components should be incremental: e.g. a card: first the container/header, then each row, then the footer.\nIMPORTANT: Clone to save tokens instead of recreating existing Paper nodes. Use `<x-paper-clone node-id=\"A-01\" style=\"...\" />` to slot clones into the HTML you write.\nFor repeated elements: create the container first, then add each item as a separate write_html call into the container or use the duplicate tool on the first child.\n\nHTML and CSS rules:\n- Always use inline styles (style=\"..\")\n- Enforce consistency with design tokens as CSS variables if available\n- All Google Fonts are available in font-family (e.g. font-family: \"Font Name\", serif). Locally installed fonts work\n- All CSS color formats are supported: hex, rgb, rgba, hsl, hsla, oklch, oklab etc\n- Use flex as the primary layout mode. Flexbox, padding, and gap are the core layout tools in Paper's interface\n- Absolute position is fully supported. Use it for decorative elements. Avoid covering the entire artboard with a single absolute element, it blocks cursor interaction underneath\n- Do NOT use: margin, display: inline, display: grid, HTML tables. Use padding and gap for spacing\n- display: block is acceptable for simple elements (text, decorative shapes) but not for layout containers\n- Assume border-box sizing everywhere\n- Use <pre> or white-space: pre for code blocks or indented text\n- Do NOT use emojis as icons. Use SVG icons or images\n- Rich text isn't supported in Paper, for code snippets make a single element with one text color and use pre for whitespace\n- Use the layer-name attribute to set names on elements in the Paper layer tree, e.g. <div layer-name=\"Hero\">\n- Local images MUST use absolute paths in an img starting with paper-asset:// e.g. <img src=\"paper-asset:///Users/name/image.svg\">",
+    "title": "Write HTML to canvas (deprecated)",
+    "description": "Deprecated: use write_jsx instead, which writes the same designs from JSX.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -746,28 +1464,36 @@
           "description": "\"insert-children\" adds the HTML as children of the target node. \"replace\" removes the target node and puts the parsed HTML in its place."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
         "html",
         "targetNodeId",
-        "mode"
+        "mode",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "create_artboard",
-    "description": "\nCreates a new artboard (top-level frame) on the canvas.\n- Returns the node ID which you can then use with write_html({mode:'insert-children'}) to add content.\n- Use the styles property to set the artboard size and styles.\n- Artboards default to `display: \"flex\", flexDirection: \"column\"`\n- The artboard will always be placed in the best empty spot on the canvas.\n- Use one of the default sizes below unless the user specifies a size.\n\n**Default sizes by device** (when the user doesn't specify a size):\n  - **Desktop**: 1440 x 900px\n  - **Tablet**: 768 x 1024px\n  - **Mobile**: 390 x 844px — include a status bar at the top. Call `get_guide({ topic: \"mobile-status-bar\" })` for paste-ready markup; do not hand-draw one.\n\nThe suggested device height is just a starting point to set the scene and understand how much space there is for the content above the fold. When wrapping up, if content clips, switch the artboard to `height: \"fit-content\"` via update_styles instead of guessing a new fixed height.\n",
+    "title": "Create artboard",
+    "description": "\nCreates a new artboard (top-level frame) on the canvas.\n- Returns the node ID which you can then use with write_jsx({mode:'insert-children'}) to add content.\n- Use the styles property to set the artboard size and styles.\n- paper-gen:// URLs in styles (e.g. backgroundImage) generate AI images. ONLY if the user asked; read the \"image-generation\" guide first.\n- Artboards default to `display: \"flex\", flexDirection: \"column\"`\n- The artboard will always be placed in the best empty spot on the canvas.\n- Pass pageId to create the artboard on a specific page. Omit to use the page the user is viewing.\n- Use one of the default sizes below unless the user specifies a size.\n\n**Default sizes by device** (when the user doesn't specify a size):\n  - **Desktop**: 1440 x 900px\n  - **Tablet**: 768 x 1024px\n  - **Mobile**: 390 x 844px — include a status bar at the top. Call `get_guide({ topic: \"mobile-status-bar\" })` for paste-ready markup; do not hand-draw one.\n\nThe suggested device height is just a starting point to set the scene and understand how much space there is for the content above the fold. When wrapping up, if content clips, switch the artboard to `height: \"fit-content\"` via update_styles instead of guessing a new fixed height.\n",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
+        "pageId": {
+          "description": "The page ID that the tool should operate on. When omitted the active page will be used. The active page can change between tool calls, prefer passing explicit page IDs.",
+          "type": "string"
+        },
         "name": {
           "type": "string",
           "description": "Name for the artboard (shown in the layer tree)."
@@ -789,35 +1515,35 @@
             "height"
           ],
           "additionalProperties": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
+            "type": [
+              "string",
+              "number"
             ]
           },
           "description": "CSS styles for the artboard as a JSON object. Use camelCase property names.\nwidth and height are required — use whole pixel values.\nWhen positioning an artboard make sure to give 80px of space between artboards to avoid overlaps.\nExample: {\"display\": \"flex\", \"flexDirection\": \"column\", \"width\": \"1440px\", \"height\": \"900px\", \"backgroundColor\": \"#f5f5f5\", \"padding\": \"20px\"}"
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
         "name",
-        "styles"
+        "styles",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "delete_nodes",
-    "description": "Delete one or more nodes from the design. Also deletes all descendants of the specified nodes.\nIMPORTANT: Before deleting nodes that you think have an incorrect parent verify using get_node_info first.",
+    "title": "Delete nodes",
+    "description": "Delete one or more nodes from the design. Also deletes all descendants of the specified nodes.\nA layer a component renders can't be deleted: it is hidden on that one instance instead, as an override, and listed under hiddenNodeIds. reset_overrides on it shows it again.\nIMPORTANT: Before deleting nodes that you think have an incorrect parent verify using get_node_info first.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -830,22 +1556,27 @@
           "description": "Array of node IDs to delete."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodeIds"
+        "nodeIds",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "consequentialHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "set_text_content",
-    "description": "Set the text content of one or more Text nodes. Only works on nodes with component type \"Text\". Use this instead of writeHTML replace when you only need to change text. Supports batch updates in a single call.",
+    "title": "Set text content",
+    "description": "Replace the inner HTML of one or more Text nodes. Omit the node wrapper. The node’s ID and layout are preserved. Inline formatting applied uniformly to all text may become the node’s default styling.\nUse get_jsx first to view current content and node styling context. Inner HTML inherits _only_ from target node, not ancestor layers. Whitespace parsing uses `white-space: pre-wrap`.\nRich text styling via inline styles is supported: text fills (`color`, or `background-color`/`background-image` **only** when combined with `background-clip: text`), font, font-size, letter-spacing, line-height, text-transform, text-decoration, and -webkit-text-stroke. Backgrounds and highlights on individual text spans are not supported. Layout properties such as gap, margins, padding, dimensions, and positioning are ignored.\nUse update_styles to update styles of the whole text node, including styled spans.\nOn text a component renders, the new text is an override on that one instance, and the result says so. It wins over the instance's props: when a prop sets the text, use update_props instead.\nSupports batch updates.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -859,35 +1590,39 @@
                 "type": "string",
                 "description": "The ID of the Text node to update."
               },
-              "textContent": {
+              "html": {
                 "type": "string",
-                "description": "The new text content."
+                "description": "The HTML containing the new rich text content."
               }
             },
             "required": [
               "nodeId",
-              "textContent"
+              "html"
             ],
             "additionalProperties": false
           },
-          "description": "Array of text updates to apply. Each item specifies a node ID and its new text content."
+          "description": "Array of text updates to apply. Each item specifies a node ID and its new rich text content."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "updates"
+        "updates",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "rename_nodes",
+    "title": "Rename layers",
     "description": "Rename one or more layers in the design. Sets the display name shown in the layer tree. Names longer than 50 characters are automatically truncated. Supports batch renames in a single call.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -916,22 +1651,26 @@
           "description": "Array of rename updates. Each item specifies a node ID and its new name."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "updates"
+        "updates",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "update_styles",
-    "description": "Update styles on one or more nodes. Use this for targeted style changes. Supports design tokens as CSS variables. Supports batch updates in a single call.\n- Setting the top / left styles of an artboard changes its position on the canvas.\n- Styles you set that are inert in the node's context are dropped rather than applied; their keys are returned under the ignoredStyles property.",
+    "title": "Update styles",
+    "description": "Update styles on one or more nodes. Use this for targeted style changes. Supports design tokens as CSS variables. Supports batch updates in a single call.\n- Setting the top / left styles of an artboard changes its position on the canvas.\n- Anywhere urls are accepted, paper-gen:// URLs can be used to generate images with AI. ONLY use when the user explicitly asked for image generation. Read \"image-generation\" guide first via get_guide.\n- ignoredStyles lists keys you set that have no effect in the node’s layout. removedStyles lists other existing keys cleaned up because they have no effect.\n- On Text nodes, text styles apply to all text, including styled spans. To style only parts of text, read the Text node's content with get_jsx then use set_text_content to replace it.\n- On a layer a component renders, the change is an override on that one instance, and the result says so. To restyle every instance, update the component with write_jsx_component, or set a prop with update_props.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -954,13 +1693,9 @@
                   "type": "string"
                 },
                 "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    }
+                  "type": [
+                    "string",
+                    "number"
                   ]
                 },
                 "description": "Styles as a JSON object with camelCase property names (e.g. {\"backgroundColor\": \"#fff\", \"padding\": \"20px\"}), like React.CSSProperties."
@@ -975,22 +1710,153 @@
           "description": "Array of style updates to apply. Each item specifies node IDs and styles to apply to all of them."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "updates"
+        "updates",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "update_props",
+    "title": "Update props",
+    "description": "Update the props of shaders, components and component instances, keeping the nodes. This is how to change what one instance shows. Supports batch updates in a single call.\n- A component's props are listed by get_node_info on it or its instances, a shader's in its \"components/shaders/<Name>\" guide.\n- Use the declared type and one of the listed options for enums. Only pass null to props whose type allows it.\n- Reset props to their defaults with resetProps.\n- Use colors like \"#fff\" or color tokens like \"var(--primary)\". Component color props reject \"currentColor\" and CSS-wide keywords like \"inherit\".\n- Props that take a component take its ID as {\"$component\": \"<componentId>\"}.\n- Image props take a URL like an img src. paper-gen:// URLs generate images with AI. ONLY use when the user explicitly asked for image generation. Read \"image-generation\" guide first via get_guide.\n- An instance's slots are filled with layers rather than props. Write into them with write_jsx and its slot param.\n- An override on a layer the node renders wins over its props. The result lists the layers that have one under overriddenLayerIds. reset_overrides removes them.\n- Each update applies all its sets and resets together per node. An invalid prop skips that node for that update. Separate updates run in order.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "updates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nodeIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The IDs of the shaders, components or component instances to update."
+              },
+              "props": {
+                "description": "Props to set by name, e.g. {\"label\": \"Buy\", \"colors\": [\"#fff\", \"var(--primary)\"]}.",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              "resetProps": {
+                "description": "Props to reset to their defaults, e.g. [\"label\"]. A node a component renders goes back to what its code passes.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "nodeIds"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Array of prop updates to apply. Each item specifies node IDs and props to set or reset on all of them."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "updates",
+        "fileId"
+      ],
+      "additionalProperties": false,
+      "$defs": {
+        "__schema0": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              }
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "reset_overrides",
+    "title": "Reset overrides",
+    "description": "Reset component instances, or layers inside them, to what their component renders by removing their overrides: changed styles and sizes, text and hidden layers. Supports batch resets in a single call.\n- Resetting an instance resets everything inside it. Resetting a layer or a nested instance resets it and what's inside it, and keeps the instance's other overrides.\n- A size set by hand goes back to the component's size too.\n- An instance placed in the file keeps its props, the layers in its slots, its position and its name. A nested instance's props go back to what the outer component passes, and renamed layers inside get their own names back.\n- Results with override \"cleared\" had overrides. Without it, there was nothing to reset.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "nodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The IDs of the component instances, or layers inside them, to reset."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
+        }
+      },
+      "required": [
+        "nodeIds",
+        "fileId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "duplicate_nodes",
-    "description": "Duplicate one or more nodes in the design. Creates a deep clone of each node (including all descendants). Duplicated artboards are automatically positioned in a blank area to avoid overlap. Returns the source and new node IDs, plus a descendantIdMap that maps every original descendant ID to its cloned equivalent. Since you already know the source tree structure, you can use this map to immediately reference any cloned node (e.g. to call setTextContent) without any intermediate lookups.",
+    "title": "Duplicate nodes",
+    "description": "Duplicate one or more nodes in the design. Creates a deep clone of each node (including all descendants). Duplicated artboards are automatically positioned in a blank area to avoid overlap. Returns the source and new node IDs, plus a descendantIdMap that maps every original descendant ID to its cloned equivalent. Since you already know the source tree structure, you can use this map to immediately reference any cloned node (e.g. to call set_text_content) without any intermediate lookups.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1017,22 +1883,26 @@
           "description": "Array of nodes to duplicate. Each item specifies a node ID and optionally a parent ID for where to place the duplicate. If no parent ID is provided, duplicates are placed under the same parent as their source node."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "nodes"
+        "nodes",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "move_nodes",
-    "description": "Move one or more existing nodes. Preserves node identity (IDs stay the same), so any references you are holding continue to work. Prefer this over duplicate+delete or rewriting HTML when you just want to reposition or reparent existing layers.\n\nEach move uses one of two shapes:\n1. Sibling-relative: { nodeId, before: siblingId } or { nodeId, after: siblingId }. The destination parent is inferred from the sibling.\n2. Parent-absolute: { nodeId, parentId, index? }. The node is placed at the given index under parentId, or appended if index is omitted. index is clamped to [0, childCount] — use 0 for first. Pass parentId: 'root' as a shortcut for the top-level page root as a parent.\n\nUse shape sibling-relative shape 1 when you already know a neighbor; use parent-absolute shape 2 when you want to move into a specific parent (or to the end of one).\n\nNotes:\n- Moves apply sequentially; later moves in the same batch see earlier changes.\n- For flex/flow parents this changes visual order. For freeform parents this changes stacking (last child renders on top) and does not move the node's world position.\n- When moving to a new parent, Paper may adjust layout-related styles (width/height intents like filling available space) may be adjusted so the node does not collapse to zero size in the new parent.\n- Cannot move the root. Cannot target a node that cannot have children. Cannot move a node under itself or any of its own descendants. For before/after, the sibling cannot be the moved node itself.\nReturns resolved parentId and index for each successful move, plus affectedParents — the post-batch children list of every parent whose order changed (both sources and destinations, deduplicated). Use affectedParents to refresh your mental model of the tree without a follow-up get_children.",
+    "title": "Move nodes",
+    "description": "Move one or more existing nodes. Preserves node identity (IDs stay the same), so any references you are holding continue to work. Prefer this over duplicate+delete or rewriting HTML when you just want to reposition or reparent existing layers.\n\nEach move uses one of two shapes:\n1. Sibling-relative: { nodeId, before: siblingId } or { nodeId, after: siblingId }. The destination parent is inferred from the sibling.\n2. Parent-absolute: { nodeId, parentId, index? }. The node is placed at the given index under parentId, or appended if index is omitted. index is clamped to [0, childCount] — use 0 for first. Pass parentId: 'root' as a shortcut for the page root of the page the node currently lives on.\n\nUse sibling-relative shape 1 when you already know a neighbor; use parent-absolute shape 2 when you want to move into a specific parent (or to the end of one).\n\nNotes:\n- Moves apply sequentially; later moves in the same batch see earlier changes.\n- For flex/flow parents this changes visual order. For freeform parents this changes stacking (last child renders on top) and does not move the node's world position.\n- When moving to a new parent, Paper may adjust layout-related styles (width/height intents like filling available space) so the node does not collapse to zero size in the new parent.\n- You can move nodes between pages\n- Cannot move the root. Cannot target a node that cannot have children. Cannot move a node under itself or any of its own descendants. For before/after, the sibling cannot be the moved node itself.\nReturns resolved parentId and index for each successful move, plus affectedParents — the post-batch children list of every parent whose order changed (both sources and destinations, deduplicated). Use affectedParents to refresh your mental model of the tree without a follow-up get_children.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1087,7 +1957,7 @@
                   },
                   "parentId": {
                     "type": "string",
-                    "description": "The ID of the destination parent. Must be able to have children (e.g. Frames). Pass the string `'root'` as a shortcut for the top-level page root (same as the rootNodeId returned by get_basic_info)."
+                    "description": "The ID of the destination parent. Must be able to have children (e.g. Frames). Pass the string `'root'` as a shortcut for the page root of the page the node currently lives on (same as that page's rootNodeId from get_basic_info)."
                   },
                   "index": {
                     "description": "The final index among the destination parent's children. Clamped to [0, childCount]. Use 0 for first, or omit to append at the end.",
@@ -1107,22 +1977,26 @@
           "description": "Move operations, applied sequentially. Each operation sees the updated tree from prior operations."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "moves"
+        "moves",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   },
   {
     "name": "finish_working_on_nodes",
-    "description": "MUST call this when done working.\nRemove the working indicator from artboards you were editing.\n\nCall with no arguments to release all working indicators at once. Optionally pass specific artboard IDs if you want to release only some.",
+    "title": "Finish working on nodes",
+    "description": "Remove the working indicator from artboards you were editing. It does not check your work.\nMUST call this when done working.\n\nCall with no arguments to release all working indicators at once. Pass specific artboard IDs if you want to release only some. Prefer calling with specific artboard IDs so you work better alongside other agents.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1135,18 +2009,24 @@
           }
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
+      "required": [
+        "fileId"
+      ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "get_tokens",
+    "title": "Get design tokens",
     "description": "List the file's design tokens (colors, spacing, typography, etc).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1166,6 +2046,7 @@
               "fontWeight",
               "letterSpacing",
               "lineHeight",
+              "opacity",
               "radius",
               "spacing"
             ]
@@ -1185,18 +2066,24 @@
           ]
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
+      "required": [
+        "fileId"
+      ],
       "additionalProperties": false
     },
     "annotations": {
-      "readOnlyHint": true
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "create_tokens",
+    "title": "Create design tokens",
     "description": "Create one or more design tokens. Each entry needs `type`, `name`, and `value`.\nUse `var(--other-token)` as the value to alias another design token.\nReturns one `{name, result: \"created\"}` (or `{result: \"error\", message}`) per input entry.\nOrder is important. For color tokens define semantic colors before palette colors, with neutral colors first, then primary, secondary, and then accent colors. For all other design token types define them based on the size of the value, smallest first.\nPrefer reusing design tokens before creating new ones.\n",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1219,6 +2106,7 @@
                   "fontWeight",
                   "letterSpacing",
                   "lineHeight",
+                  "opacity",
                   "radius",
                   "spacing"
                 ],
@@ -1230,15 +2118,11 @@
                 "description": "CSS custom property name. E.g. \"--color-primary\"."
               },
               "value": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ],
-                "description": "Design token value. For colors, use a CSS color string like \"#ff0000\" or \"oklch(...)\". For sizes (spacing, radius, fontSize, container, breakpoint), use a px string like \"8px\". For fontWeight, use a number (e.g. 400). For lineHeight/letterSpacing, use a string (\"1.5px\") or number. To alias another design token, use a CSS variable reference like \"var(--color-red)\"."
+                "description": "Design token value. For colors, use a CSS color string like \"#ff0000\" or \"oklch(...)\". For sizes (spacing, radius, fontSize, container, breakpoint), use a px string like \"8px\". For fontWeight, use a number (e.g. 400). For lineHeight/letterSpacing, use a string (\"1.5px\") or number. For opacity, use a 0–1 number (e.g. 0.5) or a percent string (e.g. \"50%\"). To alias another design token, use a CSS variable reference like \"var(--color-red)\".",
+                "type": [
+                  "string",
+                  "number"
+                ]
               },
               "description": {
                 "description": "Optional human-readable description of what the design token is for and how it should be used. Max 1024 characters.",
@@ -1256,21 +2140,25 @@
           "description": "Design tokens to create. Each entry creates a new design token; duplicate names are allowed but discouraged."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "tokens"
+        "tokens",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   },
   {
     "name": "set_tokens",
+    "title": "Update design tokens",
     "description": "Update or delete existing design tokens by their full CSS variable name. Each entry needs `name`; any of `newName`, `value`, `delete` are optional.\n- Rename: set `newName`.\n- Update value: set `value`. Use `var(--other-token)` to alias.\n- Delete the design token: set `delete: true`.\nReturns one result per input entry. Per-entry errors are reported in-band.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1294,13 +2182,9 @@
               },
               "value": {
                 "description": "Optional. New value.",
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  }
+                "type": [
+                  "string",
+                  "number"
                 ]
               },
               "description": {
@@ -1321,17 +2205,20 @@
           "description": "Design tokens to update or delete, applied sequentially."
         },
         "fileId": {
-          "description": "Optional. The Paper file ID this call should act on. Pass it to reliably target a specific file when several are open at once (e.g. multiple agents from the same session working in parallel). Omit to use the most recently opened file in the session.",
-          "type": "string"
+          "type": "string",
+          "description": "The file ID that the tool should operate on."
         }
       },
       "required": [
-        "tokens"
+        "tokens",
+        "fileId"
       ],
       "additionalProperties": false
     },
     "annotations": {
-      "destructiveHint": true
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
     }
   }
 ]

@@ -35,7 +35,7 @@ async function freePort(): Promise<number> {
 }
 
 /** Minimal Streamable-HTTP MCP server standing in for Paper Desktop. */
-function stubMcp(): Server {
+function stubMcp(options: { tools?: () => unknown[] } = {}): Server {
   return createServer((req, res) => {
     let body = ''
     req.on('data', chunk => { body += chunk })
@@ -61,7 +61,7 @@ function stubMcp(): Server {
           res.writeHead(202)
           return res.end()
         case 'tools/list':
-          return send({ jsonrpc: '2.0', id: message.id, result: { tools: fixtureTools } })
+          return send({ jsonrpc: '2.0', id: message.id, result: { tools: options.tools?.() ?? fixtureTools } })
         case 'tools/call':
           return send({
             jsonrpc: '2.0',
@@ -89,7 +89,7 @@ afterEach(async () => {
 })
 
 /** Mount the services the bridge needs, then the bridge itself. */
-async function mountBridge(config: { endpoint: string; retryMs: number }) {
+async function mountBridge(config: { endpoint: string; retryMs: number; refreshMs?: number }) {
   const ctx = new Context()
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
@@ -111,8 +111,11 @@ async function mountBridge(config: { endpoint: string; retryMs: number }) {
   return { ctx, fiber, handlers }
 }
 
+// The bridge also registers paper_variant_gallery locally (not from Paper);
+// count only tools advertised by the stub MCP server in these tests.
+const LOCAL_TOOL_NAMES = new Set(['paper_variant_gallery'])
 const paperToolNames = (ctx: Context): string[] =>
-  ctx.tools.schemas().map(schema => schema.name).filter(name => name.startsWith('paper_'))
+  ctx.tools.schemas().map(schema => schema.name).filter(name => name.startsWith('paper_') && !LOCAL_TOOL_NAMES.has(name))
 
 describe('paper bridge recovery when Paper Desktop starts late', () => {
   it('publishes the tools automatically once the server appears', async () => {
@@ -164,5 +167,34 @@ describe('paper bridge recovery when Paper Desktop starts late', () => {
     expect(paperToolNames(ctx).length).toBe(fixtureTools.length)
 
     await (fiber as unknown as { dispose: () => Promise<void> }).dispose()
+  }, 30_000)
+
+  it('re-lists tools and picks up a changed Paper tool surface without reconnecting', async () => {
+    const port = await freePort()
+    let visible = false
+    await listen(stubMcp({ tools: () => (visible ? fixtureTools : []) }), port)
+    const { ctx, fiber } = await mountBridge({
+      endpoint: `http://127.0.0.1:${port}/mcp`,
+      retryMs: 60_000,
+      refreshMs: 50,
+    })
+
+    // Connected at the Dashboard: no file open -> the server lists no tools.
+    await sleep(300)
+    expect(paperToolNames(ctx)).toHaveLength(0)
+
+    // The user opens a file: Paper's tools/list now includes the component set.
+    visible = true
+    let names: string[] = []
+    for (let i = 0; i < 80 && names.length === 0; i++) {
+      await sleep(100)
+      names = paperToolNames(ctx)
+    }
+    expect(names.length).toBe(fixtureTools.length)
+    expect(names).toContain('paper_write_jsx_component')
+    expect(names).toContain('paper_update_props')
+
+    await (fiber as unknown as { dispose: () => Promise<void> }).dispose()
+    expect(paperToolNames(ctx)).toHaveLength(0)
   }, 30_000)
 })

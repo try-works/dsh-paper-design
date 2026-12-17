@@ -35,10 +35,47 @@ if (cursorCode && cursorDesign) {
   console.log('NOTE: Cursor plugin skills not found; skipped verbatim body comparison')
 }
 
-// pi reference standing rules presence
-const pi = await readFile('D:/DEV/pi-paper-design/extensions/paper-mcp.ts', 'utf8')
-check('pi standing rules: get_guide topics', pi.includes('mobile-status-bar') && pi.includes('figma-import'))
-check('pi standing rules: typography units', pi.includes('px') && pi.includes('em'))
+// Component-aware skill files must exist and carry frontmatter.
+const ourPaperDesign = await readFile('skills/paper-design/SKILL.md', 'utf8')
+const ourComponents = await readFile('skills/paper-components/SKILL.md', 'utf8')
+check('paper-design has frontmatter name', /^---\s*\nname: paper-design\s*\n/.test(ourPaperDesign))
+check('paper-design covers components', ourPaperDesign.includes('paper_write_jsx_component') && ourPaperDesign.includes('components/creating'))
+check('paper-components has frontmatter name', /^---\s*\nname: paper-components\s*\n/.test(ourComponents))
+check('paper-components covers props and slots', ourComponents.includes('paper_update_props') && ourComponents.includes('slot'))
+
+// Pattern recipe pack: index + six reference files.
+const ourPatterns = await readFile('skills/paper-component-patterns/SKILL.md', 'utf8')
+check('paper-component-patterns has frontmatter name', /^---\s*\nname: paper-component-patterns\s*\n/.test(ourPatterns))
+const patternRefs = [
+  '01-reusable-primitives.md',
+  '02-data-driven-screen.md',
+  '03-variant-gallery.md',
+  '04-design-system-audit.md',
+  '05-spec-sheet.md',
+  '06-shader-decoration.md',
+  '07-quiver-svg-generation.md',
+]
+for (const ref of patternRefs) {
+  const ok = await access('skills/paper-component-patterns/references/' + ref).then(() => true, () => false)
+  check('pattern reference exists: ' + ref, ok && ourPatterns.includes(ref))
+}
+const quiverRecipe = await readFile('skills/paper-component-patterns/references/07-quiver-svg-generation.md', 'utf8')
+check('quiver recipe covers the verified workflow', quiverRecipe.includes('quiver-arrow-edit') && quiverRecipe.includes('imageGeneration') && quiverRecipe.includes('reference_nodes'))
+
+// Dedicated generation skill (paper-gen:// images, edits, GIF, Quiver SVG).
+const generationSkill = await readFile('skills/paper-image-generation/SKILL.md', 'utf8')
+check('paper-image-generation has frontmatter name', /^---\s*\nname: paper-image-generation\s*\n/.test(generationSkill))
+check('generation skill covers models and lifecycle', generationSkill.includes('paper-gen://') && generationSkill.includes('quiver-arrow') && generationSkill.includes('imageGeneration'))
+check('generation skill warns about usage', generationSkill.includes('spends') && generationSkill.includes('only when the user explicitly asked'))
+
+// pi reference standing rules presence (optional; skip when not checked out here)
+let pi = null
+try { pi = await readFile('D:/DEV/pi-paper-design/extensions/paper-mcp.ts', 'utf8') } catch {}
+if (pi === null) console.log('NOTE: pi reference not found; skipped standing-rules anchors')
+else {
+  check('pi standing rules: get_guide topics', pi.includes('mobile-status-bar') && pi.includes('figma-import'))
+  check('pi standing rules: typography units', pi.includes('px') && pi.includes('em'))
+}
 
 // our guide module carries the same anchors
 const guide = await readFile('src/guide.ts', 'utf8')

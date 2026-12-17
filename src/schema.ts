@@ -19,18 +19,28 @@
 import { assertSupportedJsonSchema, type JsonSchemaNode } from '@deepseek-ai/dsh-tools'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 
-/** Keywords the enforced subset rejects outright; their constraints are dropped. */
-const UNSUPPORTED_KEYWORDS = new Set([
-  '$schema',
-  'format',
-  'pattern',
-  'propertyNames',
-  'minLength',
-  'maxLength',
-  'minimum',
-  'maximum',
-  'minItems',
+/** Constraint keywords of the enforced DSH subset. */
+const CONSTRAINT_KEYWORDS = new Set([
+  'type',
+  'oneOf',
+  'properties',
+  'required',
+  'additionalProperties',
+  'items',
+  'enum',
+  'const',
 ])
+
+/** Annotation keywords the subset accepts. */
+const ANNOTATION_KEYWORDS = new Set(['description', 'title', 'default', 'examples'])
+
+/**
+ * Raw JSON Schema keywords kept long enough to be transformed below. Everything
+ * else (format, pattern, minLength, maxItems, exclusiveMinimum, $defs, $ref,
+ * propertyNames, ...) is dropped: the enforced subset has no meaning for it, and
+ * new Paper schemas add these over time.
+ */
+const KEPT_KEYWORDS = new Set([...CONSTRAINT_KEYWORDS, ...ANNOTATION_KEYWORDS, 'anyOf'])
 
 /** Keywords that may not appear beside oneOf in the enforced subset. */
 const ONE_OF_SIBLINGS = new Set(['properties', 'required', 'additionalProperties', 'items', 'enum', 'const'])
@@ -110,7 +120,7 @@ export function normalizeSchema(input: unknown): JsonSchemaNode {
 
   const node: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(input)) {
-    if (UNSUPPORTED_KEYWORDS.has(key)) continue
+    if (!KEPT_KEYWORDS.has(key)) continue
     node[key] = value
   }
 
@@ -143,6 +153,10 @@ export function normalizeSchema(input: unknown): JsonSchemaNode {
   if (Object.hasOwn(node, 'oneOf') && ONE_OF_SIBLINGS.has(Object.keys(node).find(k => ONE_OF_SIBLINGS.has(k)) ?? '')) {
     delete node.oneOf
   }
+
+  // `oneOf` can arrive in the source (or from an anyOf above); its branches
+  // need the same normalization as every other nested schema.
+  if (Array.isArray(node.oneOf)) node.oneOf = node.oneOf.map(branch => normalizeSchema(branch))
 
   if (Object.hasOwn(node, 'type')) {
     const type = resolveType(node.type)

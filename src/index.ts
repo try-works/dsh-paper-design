@@ -24,6 +24,8 @@ import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { PaperMcpClient, MCP_URL, type McpCallToolResult, type McpContentPart } from './mcp-client.ts'
 import { PaperAuthManager, openBrowser } from './auth.ts'
 import { normalizeToolSchema } from './schema.ts'
+import { extractFieldErrors, formatFieldErrors } from './payload.ts'
+import { createVariantGalleryTool } from './variant-gallery.ts'
 import {
   PAPER_GUIDE_INJECT_TURNS,
   buildPaperSystemPromptSuffix,
@@ -57,17 +59,23 @@ const CONTEXT_SOURCE_KIND = 'paper-design'
 /** Default interval between connection attempts while Paper Desktop is closed. */
 const DEFAULT_RETRY_MS = 10_000
 
+/** Default interval for re-listing tools so a changed Paper tool surface is picked up. */
+const DEFAULT_REFRESH_MS = 5_000
+
 /** Bridge configuration; every field is optional so the bundle patch can omit it. */
 export interface BridgeConfig {
   /** Paper Desktop MCP endpoint. */
   endpoint?: string
   /** Retry interval (ms) while Paper Desktop is unavailable. */
   retryMs?: number
+  /** Re-list tools every N ms while connected; 0 disables. Paper exposes component tools only while a file is open. */
+  refreshMs?: number
 }
 
 export const Config = Schema.object({
   endpoint: Schema.string().default(MCP_URL).description('Paper Desktop MCP endpoint.'),
   retryMs: Schema.number().default(DEFAULT_RETRY_MS).description('Retry interval (ms) while Paper Desktop is unavailable.'),
+  refreshMs: Schema.number().default(DEFAULT_REFRESH_MS).description('Interval (ms) to re-list Paper tools; 0 disables. Paper changes its tool surface with the active file (component tools need an open file).'),
 })
 
 /** Prompt section order inside the tool-guidance band (100–199). */
@@ -106,6 +114,8 @@ interface BridgeState {
   /** Turn-count per session id, for the per-step assembly read. */
   sessionTurns: Map<string, number>
   toolDisposers: Array<() => void>
+  /** Signature of the last discovered tool surface (name/description/schema). */
+  toolSignature: string
 }
 
 /** Total the session/event feed to count turn starts per session. */
@@ -241,7 +251,11 @@ function createToolDefinition(
         throw new Error(`paper_${rawName}: empty MCP result`)
       }
       if (result.isError === true) {
-        throw new Error(`paper_${rawName}: MCP error`)
+        const detail = (result.content ?? [])
+          .filter(part => typeof part === 'object' && part !== null && (part as { type?: unknown }).type === 'text')
+          .map(part => String((part as { text?: unknown }).text ?? ''))
+          .join('\n').trim()
+        throw new Error(`paper_${rawName}: ${detail.length > 0 ? detail.slice(0, 4000) : 'MCP error'}`)
       }
       // Capture guide text early so get_guide populates the cache.
       if (rawName === 'get_guide') {
@@ -253,6 +267,12 @@ function createToolDefinition(
         const rendered = await renderMcpResult(state, exec, rawName, result, attachments)
         blocks = rendered.blocks
       })
+      // Some Paper tools reject a prop or style in-band (isError stays false)
+      // and return an `errors` array. Surface it so the rejection is not
+      // mistaken for success (update_props keeps the previous value).
+      const fieldErrors = extractFieldErrors(result)
+      const fieldErrorNotice = fieldErrors.length > 0 ? formatFieldErrors(fieldErrors) : null
+      if (fieldErrorNotice !== null) blocks.unshift({ type: 'text', text: fieldErrorNotice })
       // Defer image context to the parent agent when nested (composite/run_code).
       if (exec.parent !== undefined && blocks.length > 0) {
         exec.deferContext(createUserMessage({
@@ -261,7 +281,7 @@ function createToolDefinition(
         }))
       }
       // Canonical value mirrors the MCP content; text blocks stored as strings.
-      const content = (result.content ?? []).map((part): JsonValue => {
+      const content: JsonValue[] = (result.content ?? []).map((part): JsonValue => {
         if (typeof part === 'object' && part !== null && (part as { type?: unknown }).type === 'text') {
           return String((part as { text?: unknown }).text ?? '')
         }
@@ -270,6 +290,7 @@ function createToolDefinition(
         }
         return null
       })
+      if (fieldErrorNotice !== null) content.unshift(fieldErrorNotice)
       return {
         content,
         ...(result.structuredContent !== undefined ? { structuredContent: result.structuredContent as JsonValue } : {}),
@@ -319,11 +340,17 @@ function toToolInfos(rawTools: unknown): PaperToolInfo[] {
   return infos
 }
 
+/** Stable signature of a tool surface (name, description, input schema). */
+function toolSignatureOf(tools: PaperToolInfo[]): string {
+  return JSON.stringify(tools.map(info => [info.publicName, info.description, info.parameters]))
+}
+
 /** Replace `state.tools` from the server; returns a message when the listing failed. */
 async function discoverTools(state: BridgeState): Promise<string | undefined> {
   const listed = await state.client.listTools()
   if (listed.error) return listed.error.message
   state.tools = toToolInfos((listed.result as { tools?: unknown } | undefined)?.tools)
+  state.toolSignature = toolSignatureOf(state.tools)
   return undefined
 }
 
@@ -348,6 +375,20 @@ function registerTools(state: BridgeState, ctx: Context, withAttachments: Attach
 }
 
 /**
+ * Pull the main guide into the early-turn cache so the injected guide has the
+ * live body even before a get_guide call. Failures are ignored: when there is
+ * no cache the prompt adds a hint to call paper_get_guide instead.
+ */
+async function prefetchGuide(state: BridgeState): Promise<void> {
+  const response = await state.client.callTool('get_guide', { topic: 'paper-mcp-instructions' })
+  if (response.error) return
+  const result = response.result as McpCallToolResult | undefined
+  if (result === undefined || result.isError === true) return
+  const guide = extractGuideText(result)
+  if (guide !== null) state.guideText = guide
+}
+
+/**
  * Connect, discover, and publish the Paper tools. Safe to call repeatedly:
  * Paper Desktop is often started long after DSH boots, so the same path serves
  * the initial attempt, the background retry, and `/paper-reconnect`.
@@ -361,7 +402,9 @@ async function connectBridge(
   if (initialize.error) return { ok: false, toolCount: state.toolDisposers.length, error: initialize.error.message }
   const discoveryError = await discoverTools(state)
   if (discoveryError !== undefined) return { ok: false, toolCount: state.toolDisposers.length, error: discoveryError }
-  return { ok: true, toolCount: registerTools(state, ctx, withAttachments) }
+  const toolCount = registerTools(state, ctx, withAttachments)
+  await prefetchGuide(state)
+  return { ok: true, toolCount }
 }
 
 /**
@@ -384,6 +427,7 @@ export function apply(ctx: Context, config: BridgeConfig = {}) {
       injectTurnsLeft: PAPER_GUIDE_INJECT_TURNS,
       sessionTurns: new Map(),
       toolDisposers: [],
+      toolSignature: '',
     }
 
     // Auth manager owns OAuth discovery/token storage; the client attaches
@@ -394,6 +438,44 @@ export function apply(ctx: Context, config: BridgeConfig = {}) {
     // Resolved per call, so an attachment store mounted later is still honored.
     const withAttachments: AttachmentsRunner = async (fn) => {
       await fn(resolveAttachments(ctx))
+    }
+
+    // Local helper (not from Paper): derive enum/boolean variant cases from a
+    // component's prop type and write a gallery artboard of labelled instances.
+    const variantGalleryDisposer = ctx.tools.register(createVariantGalleryTool({
+      callTool: (name, args, signal) => state.client.callTool(name, args, signal) as unknown as Promise<{ error?: { message?: string }; result?: McpCallToolResult }>,
+    }))
+
+    const refreshMs = config.refreshMs ?? DEFAULT_REFRESH_MS
+    let refreshTimer: ReturnType<typeof setInterval> | undefined
+    let refreshing = false
+
+    // Paper's tool surface depends on app state: with a file open it lists 49
+    // tools including the component set; at the Dashboard it lists 41. Re-list
+    // periodically (cheap, localhost) and re-register when the surface changes.
+    const refreshToolSurface = async (): Promise<void> => {
+      if (refreshing) return
+      refreshing = true
+      try {
+        const listed = await state.client.listTools()
+        if (listed.error) return
+        const next = toToolInfos((listed.result as { tools?: unknown } | undefined)?.tools)
+        const signature = toolSignatureOf(next)
+        if (signature === state.toolSignature) return
+        state.tools = next
+        state.toolSignature = signature
+        const count = registerTools(state, ctx, withAttachments)
+        ctx.logger('dsh-paper-design').info(`Paper tool surface changed; registered ${count} paper_* tools.`)
+      } finally {
+        refreshing = false
+      }
+    }
+
+    const startRefreshing = (): void => {
+      if (refreshMs <= 0 || refreshTimer !== undefined) return
+      refreshTimer = setInterval(() => { void refreshToolSurface() }, refreshMs)
+      const handle = refreshTimer as unknown as { unref?: () => void }
+      if (typeof handle.unref === 'function') handle.unref()
     }
 
     // Prompt section: standing rules always; full guide for early turns.
@@ -416,6 +498,7 @@ export function apply(ctx: Context, config: BridgeConfig = {}) {
       if (typeof (session as { id?: unknown }).id === 'string') {
         countTurnStarts(state, (session as { id: string }).id, event)
       }
+      if (event.type === 'turn/start') void refreshToolSurface()
     }, { global: true })
 
     // Register skills when the profile mounts a skill registry.
@@ -442,7 +525,6 @@ export function apply(ctx: Context, config: BridgeConfig = {}) {
       handler: async () => {
         const result = await attempt()
         if (!result.ok) return { kind: 'error', text: `Paper MCP reconnect failed: ${result.error}` }
-        state.guideText = null
         state.injectTurnsLeft = PAPER_GUIDE_INJECT_TURNS
         state.sessionTurns.clear()
         return {
@@ -539,7 +621,10 @@ ${url}`,
     }
     const attempt = async (): Promise<ConnectionResult> => {
       const result = await connectBridge(state, ctx, withAttachments)
-      if (result.ok) stopPolling()
+      if (result.ok) {
+        stopPolling()
+        startRefreshing()
+      }
       return result
     }
     const scheduleRetry = (): void => {
@@ -580,6 +665,8 @@ ${url}`,
 
     yield () => {
       stopPolling()
+      if (refreshTimer !== undefined) clearInterval(refreshTimer)
+      variantGalleryDisposer()
       for (const dispose of state.toolDisposers) dispose()
       skillsDisposer()
       commandDisposer()

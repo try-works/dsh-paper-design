@@ -2,15 +2,20 @@
 
 Paper Design MCP bridge as a [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) bundle.
 
-Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), registers every Paper tool as a native `paper_*` tool with image screenshot support, injects Cursor-parity design guidance, registers the Paper skills, and exposes reconnect + OAuth auth commands.
+Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), registers every Paper tool as a native `paper_*` tool with image screenshot support, injects JSX/component-aware design guidance, registers the Paper skills, and exposes reconnect + OAuth auth commands.
 
 ## What it provides
 
-- **`paper_*` tools** — every tool advertised by Paper Desktop MCP (`get_basic_info`, `get_screenshot`, `write_html`, `update_styles`, …), registered natively on `ctx.tools`. Raw MCP `inputSchema`s are normalized to the enforced DSH JSON-Schema subset (`$schema`/`format`/`pattern`/`propertyNames`/`min*`/`max*` stripped, `anyOf`→`oneOf`).
+- **`paper_*` tools** — every tool advertised by Paper Desktop MCP (`get_basic_info`, `get_screenshot`, `write_jsx`, `write_jsx_component`, `update_props`, `update_styles`, …), registered natively on `ctx.tools`. Raw MCP `inputSchema`s are normalized to the enforced DSH JSON-Schema subset by an allowlist: unknown keywords (`$schema`, `format`, `pattern`, `propertyNames`, `min*`/`max*`, `exclusiveMinimum`, `$defs`, `$ref`, …) are dropped and `anyOf`→`oneOf`.
+- **Component support (Paper 0.5.19)** — Paper moved from `write_html` (now deprecated) to `write_jsx` and added components: `write_jsx_component`, `get_jsx_component`, `export_jsx`, `export_jsx_component`, `update_props`, `reset_overrides`, `set_component_link`. The standing rules and the `paper-design` skill now cover the JSX workflow, and a new **`paper-components`** skill condenses the component model, props, slots, overrides, breaking changes, limits and data-driven recipes.
+- **Dynamic tool surface** — Paper exposes the component tools only while a file is open in the app (41 tools at the Dashboard vs 49 with a file open). The bridge re-lists tools every `refreshMs` (default 5000 ms; 0 disables) and when a turn starts, re-registering the `paper_*` set when it changes. `/paper-reconnect` also forces a fresh list.
+- **Quiver 2.5 SVG guidance (Paper 0.5.20)** — the `image-generation` guide now includes `quiver-arrow`, `quiver-arrow-telos` and the `-edit` models that output editable SVG nodes. The `paper-design` skill, standing rules and a new `07-quiver-svg-generation.md` recipe cover the `<img>`-only URL, the `SVGPlaceholder` → `imageGeneration.status` polling, per-path `get_children` ids, `reference_nodes` iteration, and the artboard fit-content gotcha.
+- **Variant gallery helper** — a local `paper_variant_gallery` tool (not from Paper) reads a component's source/type, derives enum and boolean prop cases, and writes a labelled QA artboard of instances. Supports `dryRun`, explicit `cases`, and `maxCases`; returns `artboardId` + case node ids.
+- **In-band field errors** — some Paper tools reject a prop or style with `isError` unset and an `errors: [{ nodeId, error }]` array in the payload (e.g. an invalid enum in `update_props`). The bridge prepends a ⚠ warning block to the tool result and still includes the real message when `isError` is set (e.g. `Invalid JSX: ...` compile errors in `write_jsx_component`).
 - **Image screenshot forwarding** — `get_screenshot` image blocks are decoded and durably committed through `ctx.attachments` (`saveImage`), then emitted as attachment-backed image blocks (and deferred as plugin-sourced context for nested `run_code` dispatches), so screenshots reach image-capable models.
-- **Cursor-parity guidance** — standing rules injected as a system-prompt section (order 150), plus the full `paper-mcp-instructions` guide injected for the first 2 agent turns after connect/reconnect. `paper_get_guide` also caches the guide body.
-- **Skills** — `code-to-design`, `design-to-code` (Cursor Paper plugin bodies verbatim), and `paper-design` (progressive-disclosure tool reference index).
-- **`/paper-reconnect`** — re-initializes the MCP session, **(re)registers the `paper_*` tools**, clears the guide cache, and resets the early-turn guide-injection budget.
+- **Cursor-parity guidance** — standing rules injected as a system-prompt section (order 150), plus the full `paper-mcp-instructions` guide injected for the first 2 agent turns after connect/reconnect. The bridge prefetches the guide at connect; `paper_get_guide` also caches it.
+- **Skills** — `code-to-design`, `design-to-code` (Cursor Paper plugin bodies), `paper-design` (tool reference + JSX workflow + guide index), `paper-components` (component model, slots, overrides, limits), `paper-component-patterns` (seven recipe references: reusable primitives, data-driven screens, variant galleries, design-system audits, spec sheets, shader decoration, Quiver SVG), and **`paper-image-generation`** (the full `paper-gen://` model catalogue, costs, URL contract, polling lifecycle, results and validation). Bodies are read from `skills/*/SKILL.md` at load and each skill exposes its directory as `resourceBase` for the pattern references, so the registry and shipped files stay in sync.
+- **`/paper-reconnect`** — re-initializes the MCP session, **(re)registers the `paper_*` tools**, refreshes the guide cache, and resets the early-turn guide-injection budget.
 - **Late-start recovery** — DSH is usually booted long before Paper Desktop is opened, so a failed first connection is not terminal: the bridge retries in the background (10s by default; `retryMs` changes it) and publishes the tools as soon as the server answers. The prompt section, skills, and commands register up front, so `/paper-reconnect` exists even while Paper is closed.
 - **MCP OAuth auth** (Cursor parity) — a discovery-driven OAuth 2.1 client: RFC 8414/OIDC discovery probe → RFC 7591 dynamic client registration → PKCE (RFC 7636) authorization via loopback redirect → token exchange/refresh → bearer-token attachment with 401/403 `WWW-Authenticate` challenge handling (RFC 9728). Tokens persist to `$DSH_HOME/paper-design/oauth.json`. Paper Desktop currently runs unauthenticated on localhost (no discovery/challenge), so the bridge stays dormant there and the auth layer activates only when a server advertises or challenges auth. Commands:
   - `/paper-auth-status` — show mode (unauthenticated vs oauth), configured/authenticated state, expiry, discovery endpoints, last challenge/error.
@@ -19,7 +24,7 @@ Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), reg
 
 ## Requirements
 
-- **Paper Desktop** running with a file open (the MCP server lives inside the desktop app). It does not have to be running when DSH boots — the bridge picks it up when it appears.
+- **Paper Desktop** running with a file open (the MCP server lives inside the desktop app). It does not have to be running when DSH boots — the bridge picks it up when it appears. Paper exposes the component tools only while a file is open in the app: open a file and the bridge's next tool refresh (or `/paper-reconnect`) adds them.
 - **DSH** `0.2.0-rc.2` or `0.1.0-rc.5`+ — the plugin declares matching `@deepseek-ai/dsh-*` peer ranges, and DSH refuses to load it on a runtime outside them.
 - A DeepSeek Harness profile that bundles `@deepseek-ai/dsh-base` (or the services it mounts): `tools`, `systemPrompt`, `attachments` (for images), `skills`, `commands`, `llm`.
 - An image-capable model route for screenshot support (text tools work on any route).
@@ -31,7 +36,7 @@ Add this package to the profile and its `bundles` list, e.g. in `~/.dsh/profiles
 ```json
 {
   "dependencies": {
-    "@try-works/dsh-paper-design": "^0.1.6"
+    "@try-works/dsh-paper-design": "^0.1.10"
   },
   "dsh": {
     "profile": {
@@ -54,6 +59,14 @@ Then `pnpm install` in the profile and restart the running DSH process. The brid
 - `/paper-reconnect` republishes the tools and re-syncs after restarting Paper Desktop. You normally do not need it: the tools appear on their own when Paper starts.
 - `/paper-auth-status` / `/paper-auth-login` / `/paper-auth-logout` manage OAuth auth when a server requires it.
 
+### Configuration
+
+| Option | Default | Meaning |
+|--------|---------|---------|
+| `endpoint` | `http://127.0.0.1:29979/mcp` | Paper Desktop MCP endpoint |
+| `retryMs` | `10000` | Retry interval while Paper Desktop is unavailable |
+| `refreshMs` | `5000` | Re-list tools interval while connected (picks up Paper's state-dependent tool surface); `0` disables |
+
 ## Development
 
 ```bash
@@ -74,10 +87,13 @@ pnpm test                             # everything above
 - `src/mcp-client.ts` — minimal Streamable HTTP MCP client (initialize/tools-list/tools-call, session tracking, SSE parsing, one-shot re-init, bearer-token + challenge hooks).
 - `src/auth.ts` — discovery-driven MCP OAuth 2.1 client (RFC 8414/OIDC discovery, DCR, PKCE, loopback redirect, token exchange/refresh, persisted store, challenge handling).
 - `src/schema.ts` — raw Paper JSON Schema → enforced DSH subset normalizer.
+- `src/payload.ts` — Paper in-band `errors: [...]` extraction and warning formatting.
+- `src/variant-gallery.ts` — local `paper_variant_gallery` helper + its prop-type parser / case builder.
 - `src/guide.ts` — standing rules + early-turn guide markers and builder.
 - `src/skills.ts` — runtime skill registrations.
-- `skills/*/SKILL.md` — on-disk skill bodies (parity artifacts).
+- `skills/*/SKILL.md` — on-disk skill bodies; loaded at runtime by `src/skills.ts`.
 - `cordis.patch.yml` — loader patch inserting the bridge into a `cordis:group` realm.
+- `experiments/components-lab/` — live Paper component exploration scripts, artifacts, and `FINDINGS-2.md`.
 
 ## License
 

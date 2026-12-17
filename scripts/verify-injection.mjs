@@ -23,6 +23,12 @@ const standing = buildPaperSystemPromptSuffix({ includeGuide: false, guideText: 
 check('standing-only contains standing marker', standing.includes(PAPER_STANDING_MARKER))
 check('standing-only omits guide marker', !standing.includes(PAPER_GUIDE_MARKER))
 check('standing-only references get_guide', standing.includes('paper_get_guide'))
+check('standing references component guides', standing.includes('components/creating') && standing.includes('components/using'))
+check('standing makes paper_write_jsx the writer', standing.includes('paper_write_jsx') && standing.includes('paper_write_jsx_component'))
+check('standing explains deterministic components', standing.includes('deterministic') && standing.includes('pure function of its props'))
+check('standing references component patterns', standing.includes('paper-component-patterns'))
+check('standing mentions Quiver 2.5 SVG guidance', standing.includes('quiver-arrow') && standing.includes('imageGeneration'))
+check('standing points to the image generation skill', standing.includes('paper-image-generation'))
 
 const withGuide = buildPaperSystemPromptSuffix({ includeGuide: true, guideText: 'FULL GUIDE BODY' })
 check('with-guide contains both markers', withGuide.includes(PAPER_STANDING_MARKER) && withGuide.includes(PAPER_GUIDE_MARKER))

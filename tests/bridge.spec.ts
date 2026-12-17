@@ -27,6 +27,10 @@ describe('dsh-paper-design bridge', () => {
     expect(names).toContain('paper_get_basic_info')
     expect(names).toContain('paper_get_screenshot')
     expect(names).toContain('paper_write_html')
+    expect(names).toContain('paper_write_jsx')
+    expect(names).toContain('paper_write_jsx_component')
+    expect(names).toContain('paper_update_props')
+    expect(names).toContain('paper_variant_gallery')
     expect(names.every(n => n.startsWith('paper_'))).toBe(true)
 
     const shot = ctx.tools.schemas().find(s => s.name === 'paper_get_screenshot')
