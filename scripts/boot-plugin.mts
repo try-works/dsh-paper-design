@@ -2,20 +2,26 @@
 // Usage: node scripts/boot-plugin.mts
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { SessionDataService } from '@deepseek-ai/dsh-session-data'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import * as plugin from '../src/index.ts'
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 
 const ctx = new Context()
+await ctx.plugin(SessionDataService, [])
+await ctx.plugin(SessionProjectionRegistry)
 await ctx.plugin(SystemPrompt)
 await ctx.plugin(ToolRuntime)
+await ctx.plugin(NativeToolRegistry, {})
 const fiber: any = await ctx.plugin(plugin)
 
 // apply() runs an async generator effect; poll until paper_* tools appear.
 let names: string[] = []
 for (let i = 0; i < 60; i++) {
-  names = ctx.tools.schemas().map(s => s.name)
+  names = ctx.tools.getAll().map(s => s.name)
   if (names.length > 0) break
   await sleep(250)
 }
@@ -24,7 +30,7 @@ console.log('HAS basic:', names.includes('paper_get_basic_info'))
 console.log('HAS shot:', names.includes('paper_get_screenshot'))
 console.log('HAS write:', names.includes('paper_write_html'))
 console.log('ALL PREFIXED:', names.every(n => n.startsWith('paper_')))
-const sample = ctx.tools.schemas().find(s => s.name === 'paper_get_screenshot')
+const sample = ctx.tools.getAll().find(s => s.name === 'paper_get_screenshot')
 console.log('SHOT SCHEMA:', JSON.stringify(sample?.parameters).slice(0, 300))
 
 if (names.length === 0) {
@@ -32,14 +38,13 @@ if (names.length === 0) {
   process.exit(1)
 }
 
-const result = await ctx.tools.execute({
+const batch = await ctx.tools.execute({
   signal: new AbortController().signal,
-  callId: 'c1',
-  name: 'paper_get_basic_info',
-  arguments: {},
+  calls: [{ type: 'tool-call', id: 'c1', name: 'paper_get_basic_info', arguments: '{}' }],
 })
-console.log('EXEC isError:', result.isError)
-const text = result.content.map(c => c.type === 'text' ? c.text : '').join('')
+const result = batch.results[0]?.result
+console.log('EXEC isError:', result?.isError)
+const text = (result?.content ?? []).map(c => c.type === 'text' ? c.text : '').join('')
 console.log('EXEC text len:', text.length)
 console.log('EXEC has artboards:', text.includes('artboards'))
 
@@ -58,4 +63,4 @@ const storeExists = fs.existsSync(home + '/paper-design/oauth.json')
 console.log('AUTH store absent on unauthenticated boot:', !storeExists)
 
 await fiber.dispose()
-console.log('DISPOSED OK; tools after dispose:', ctx.tools.schemas().length)
+console.log('DISPOSED OK; tools after dispose:', ctx.tools.getAll().length)

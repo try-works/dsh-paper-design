@@ -25,7 +25,7 @@ Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), reg
 ## Requirements
 
 - **Paper Desktop** running with a file open (the MCP server lives inside the desktop app). It does not have to be running when DSH boots — the bridge picks it up when it appears. Paper exposes the component tools only while a file is open in the app: open a file and the bridge's next tool refresh (or `/paper-reconnect`) adds them.
-- **DSH** `0.2.0-rc.2` or `0.1.0-rc.5`+ — the plugin declares matching `@deepseek-ai/dsh-*` peer ranges, and DSH refuses to load it on a runtime outside them.
+- **DSH** `0.3.0-rc.2` (also `0.2.0-rc.2` / `0.1.0-rc.5`+) — the `@deepseek-ai/dsh-*` peer ranges cover `^0.1.0-rc.5 || ^0.2.0-rc.2 || ^0.3.0-rc.2`, and DSH refuses to load it on a runtime outside them.
 - A DeepSeek Harness profile that bundles `@deepseek-ai/dsh-base` (or the services it mounts): `tools`, `systemPrompt`, `attachments` (for images), `skills`, `commands`, `llm`.
 - An image-capable model route for screenshot support (text tools work on any route).
 

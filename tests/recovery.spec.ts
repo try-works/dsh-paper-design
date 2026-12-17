@@ -13,7 +13,10 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { SessionDataService } from '@deepseek-ai/dsh-session-data'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
 import * as plugin from '../src/index.ts'
@@ -91,8 +94,11 @@ afterEach(async () => {
 /** Mount the services the bridge needs, then the bridge itself. */
 async function mountBridge(config: { endpoint: string; retryMs: number; refreshMs?: number }) {
   const ctx = new Context()
+  await ctx.plugin(SessionDataService, [])
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry, {})
   await ctx.plugin(CommandRuntime)
   await ctx.plugin(SkillRegistry)
 
@@ -115,7 +121,7 @@ async function mountBridge(config: { endpoint: string; retryMs: number; refreshM
 // count only tools advertised by the stub MCP server in these tests.
 const LOCAL_TOOL_NAMES = new Set(['paper_variant_gallery'])
 const paperToolNames = (ctx: Context): string[] =>
-  ctx.tools.schemas().map(schema => schema.name).filter(name => name.startsWith('paper_') && !LOCAL_TOOL_NAMES.has(name))
+  ctx.tools.getAll().map(schema => schema.name).filter(name => name.startsWith('paper_') && !LOCAL_TOOL_NAMES.has(name))
 
 describe('paper bridge recovery when Paper Desktop starts late', () => {
   it('publishes the tools automatically once the server appears', async () => {

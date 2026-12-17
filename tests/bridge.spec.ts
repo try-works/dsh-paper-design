@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { SessionDataService } from '@deepseek-ai/dsh-session-data'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import * as plugin from '../src/index.ts'
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -12,13 +15,16 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 describe('dsh-paper-design bridge', () => {
   it('registers paper_* tools and executes get_basic_info live', async () => {
     const ctx = new Context()
+    await ctx.plugin(SessionDataService, [])
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry, {})
     const fiber = await ctx.plugin(plugin)
 
     let names: string[] = []
     for (let i = 0; i < 60; i++) {
-      names = ctx.tools.schemas().map(s => s.name)
+      names = ctx.tools.getAll().map(s => s.name)
       if (names.length > 0) break
       await sleep(250)
     }
@@ -33,21 +39,20 @@ describe('dsh-paper-design bridge', () => {
     expect(names).toContain('paper_variant_gallery')
     expect(names.every(n => n.startsWith('paper_'))).toBe(true)
 
-    const shot = ctx.tools.schemas().find(s => s.name === 'paper_get_screenshot')
+    const shot = ctx.tools.getAll().find(s => s.name === 'paper_get_screenshot')
     expect(shot?.parameters).toMatchObject({ type: 'object' })
     expect(JSON.stringify(shot?.parameters)).not.toContain('$schema')
 
-    const result = await ctx.tools.execute({
+    const batch = await ctx.tools.execute({
       signal: new AbortController().signal,
-      callId: 'c1' as never,
-      name: 'paper_get_basic_info',
-      arguments: {},
+      calls: [{ type: 'tool-call', id: 'c1' as never, name: 'paper_get_basic_info', arguments: '{}' }],
     })
-    expect(result.isError).toBe(false)
-    const text = result.content.map(c => c.type === 'text' ? c.text : '').join('')
+    const result = batch.results[0]?.result
+    expect(result?.isError).toBe(false)
+    const text = (result?.content ?? []).map(c => c.type === 'text' ? c.text : '').join('')
     expect(text).toContain('artboards')
 
     await fiber.dispose()
-    expect(ctx.tools.schemas().length).toBe(0)
+    expect(ctx.tools.getAll().length).toBe(0)
   }, 60_000)
 })
