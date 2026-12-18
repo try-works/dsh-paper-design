@@ -1,21 +1,23 @@
 {
   "name": "@try-works/dsh-paper-design",
   "description": "Paper Design MCP bridge as a DeepSeek Harness bundle: paper_* tools, image screenshot support, design skills, OAuth auth, and Cursor-parity design guidance.",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./src/*": "./src/*",
+    "./dist/*": "./dist/*",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "cordis.patch.yml",
+    "dist",
     "src",
     "skills",
     "README.md",
@@ -94,6 +96,7 @@
     "verify:auth": "node scripts/verify-auth.mts",
     "verify:parity-full": "node scripts/verify-parity-full.mjs",
     "test": "npm run build && npm run verify && npm run verify:bridge && npm run verify:parity && npm run verify:injection && npm run verify:auth",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "prepack": "tsc -p tsconfig.build.json"
   }
 }

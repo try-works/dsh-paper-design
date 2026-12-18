@@ -36,7 +36,7 @@ Add this package to the profile and its `bundles` list, e.g. in `~/.dsh/profiles
 ```json
 {
   "dependencies": {
-    "@try-works/dsh-paper-design": "^0.1.12"
+    "@try-works/dsh-paper-design": "^0.1.13"
   },
   "dsh": {
     "profile": {
@@ -49,7 +49,7 @@ Add this package to the profile and its `bundles` list, e.g. in `~/.dsh/profiles
 }
 ```
 
-Then `pnpm install` in the profile and restart the running DSH process. The bridge ships its `src/*.ts` sources directly (DSH loads them through `tsx`), mirroring `dsh-recursive-mode`.
+Then `pnpm install` in the profile and restart the running DSH process. The package ships compiled JavaScript in `dist/` (built by `prepack`), because DSH 0.3 loads bundles under `node_modules` with Node's module loader — Node will not type-strip `.ts` files there.
 
 > Restart is required for host/bundle changes: the web client-plugin HMR only rebuilds the web shell, not host plugins.
 
@@ -71,7 +71,7 @@ Then `pnpm install` in the profile and restart the running DSH process. The brid
 
 ```bash
 pnpm install
-pnpm run build                        # type-check (tsc -p tsconfig.build.json)
+pnpm run build                        # type-check + emit dist/ (tsc -p tsconfig.build.json)
 pnpm run verify                       # live MCP bridge verification (needs Paper Desktop)
 pnpm run verify:bridge                # in-process plugin boot + live paper_get_basic_info
 pnpm run verify:parity                # Cursor/pi skill-body parity
