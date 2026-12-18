@@ -45,6 +45,7 @@ check('extractGuideText null on empty', extractGuideText({ content: [] }) === nu
 const index = await readFile('src/index.ts', 'utf8')
 check('index imports guide markers', index.includes('buildPaperSystemPromptSuffix') && index.includes('extractGuideText'))
 check('index uses order 150', index.includes('STANDING_SECTION_ORDER = 150'))
+check('standing section disables prompt variable interpolation', index.includes('paper-design:standing') && index.includes('interpolate: false'))
 check('index counts turn/start', index.includes('turn/start'))
 
 if (failures) { console.error(failures, 'failure(s)'); process.exit(1) }

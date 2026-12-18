@@ -36,7 +36,7 @@ Add this package to the profile and its `bundles` list, e.g. in `~/.dsh/profiles
 ```json
 {
   "dependencies": {
-    "@try-works/dsh-paper-design": "^0.1.11"
+    "@try-works/dsh-paper-design": "^0.1.12"
   },
   "dsh": {
     "profile": {

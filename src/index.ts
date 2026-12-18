@@ -482,6 +482,9 @@ export function apply(ctx: Context, config: BridgeConfig = {}) {
     const sectionDisposer = ctx.systemPrompt.section({
       name: 'paper-design:standing',
       order: STANDING_SECTION_ORDER,
+      // Paper's guide contains JSX examples such as style={{ fontWeight: 700 }}.
+      // DSH prompt sections treat {{...}} as variable references unless this is false.
+      interpolate: false,
       text: (context) => {
         const agentId = (context as { agent?: { id?: string } }).agent?.id
         const includeGuide = agentId !== undefined && includeGuideFor(state, agentId)
