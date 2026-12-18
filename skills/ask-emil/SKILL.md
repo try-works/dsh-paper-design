@@ -10,6 +10,10 @@ Before stating what a skill does or recommending one, read that skill's SKILL.md
 
 A **flow** is a path through the skills. Most UI work travels one **main flow**, from idea to shipped. Some skills are **upkeep** you run on a codebase that already exists, some are **references** that sit underneath everything, and a few stand alone.
 
+## Workflows
+
+- **Polish your product** → **`/polish`**. The five-step pass: `/break-ui` → `/fix-layout-shift` → `/mobile-native` → `/review-animations` → `/emil-design-eng`, applying each step's fixes before the next.
+
 ## The main flow: idea → ship
 
 1. **Not sure what it should look or feel like?** If you don't know how good products solve it, start with **`/ui-research`**: it opens the best references, measures what they do, and ends in one recommendation, or a handoff prompt for another agent if you ask for one. If you know the options but can't choose, detour through **`/prototype`**. It builds several genuinely different versions behind a live picker, then promotes the one you pick into the real code. Reach for it whenever a design question is hard to settle in words.

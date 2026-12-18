@@ -97,8 +97,18 @@ check('skills registry lists every bundled Emil skill', emilSkills.every(n => sk
 check('skills registry derives description and invocation policy from frontmatter', skillsSource.includes('parseSkillFrontmatter') && skillsSource.includes('modelInvocable: false'))
 const learnTaste = await readFile('skills/learn-taste/SKILL.md', 'utf8')
 check('learn-taste uses DSH session log path', learnTaste.includes('~/.dsh/sessions/') && learnTaste.includes('DSH_SESSION_ID'))
+const polish = await readFile('skills/polish/SKILL.md', 'utf8')
+check('polish workflow has frontmatter name', /^---\s*\nname: polish\s*\n/.test(polish))
+const polishSteps = ['break-ui', 'fix-layout-shift', 'mobile-native', 'review-animations', 'emil-design-eng']
+const polishPositions = polishSteps.map(s => polish.indexOf('\x60' + s + '\x60'))
+check('polish orders all five workflow steps', polishPositions.every((p, i) => p >= 0 && (i === 0 || p > polishPositions[i - 1])))
+check('polish applies fixes between steps', polish.includes('Apply each step\'s fixes before starting the next'))
+check('polish accesses user-only review-animations by reading its bundled files', polish.includes('../review-animations/SKILL.md') && polish.includes('../review-animations/STANDARDS.md') && polish.includes('resourceBase.path'))
+check('polish credits its workflow source', polish.includes('aiforui.dev/polish') && polish.includes('Emil Kowalski'))
+check('skills registry includes polish', skillsSource.includes("'polish'"))
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
+check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))
 const bundledExtras = {
   'find-animation-opportunities': '../choreograph/SKILL.md',
   'improve-animations': 'AUDIT.md',

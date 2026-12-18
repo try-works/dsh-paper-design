@@ -52,6 +52,8 @@ const BUNDLED_SKILLS: readonly string[] = [
   'remove-animations',
   'review-animations',
   'write-swift',
+  // Plugin-authored workflow orchestrating the five skills above.
+  'polish',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */
