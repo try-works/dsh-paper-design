@@ -78,6 +78,42 @@ check('ui-research LICENSE is MIT with copyright', uiResearchLicense.includes('M
 const uiResearchNotice = await readFile('skills/ui-research/NOTICE.md', 'utf8')
 check('ui-research NOTICE records the source and modifications', uiResearchNotice.includes('emilkowalski/skills') && uiResearchNotice.includes('Changes for dsh-paper-design'))
 
+// Entire Emil Kowalski skills repo (23 skills incl. ui-research): frontmatter + MIT attribution per skill.
+const emilSkills = [
+  'ui-research', 'animate', 'animate-expo', 'animation-performance', 'animation-vocabulary', 'apple-design',
+  'ask-emil', 'ask-sonner', 'break-ui', 'choreograph', 'emil-design-eng', 'find-animation-opportunities',
+  'fix-layout-shift', 'gestures', 'improve-animations', 'interrupt-ui', 'learn-taste', 'mobile-native',
+  'pick-ui-library', 'prototype', 'remove-animations', 'review-animations', 'write-swift',
+]
+for (const name of emilSkills) {
+  const body = await readFile(`skills/${name}/SKILL.md`, 'utf8')
+  check('Bundled Emil skill frontmatter: ' + name, new RegExp('^---\\s*\\nname: ' + name + '\\s*\\n').test(body))
+  const lic = await readFile(`skills/${name}/LICENSE`, 'utf8')
+  const notice = await readFile(`skills/${name}/NOTICE.md`, 'utf8')
+  check('Bundled Emil skill attribution: ' + name, lic.includes('MIT License') && lic.includes('Emil Kowalski') && notice.includes('emilkowalski/skills'))
+}
+const skillsSource = await readFile('src/skills.ts', 'utf8')
+check('skills registry lists every bundled Emil skill', emilSkills.every(n => skillsSource.includes(`'${n}'`)))
+check('skills registry derives description and invocation policy from frontmatter', skillsSource.includes('parseSkillFrontmatter') && skillsSource.includes('modelInvocable: false'))
+const learnTaste = await readFile('skills/learn-taste/SKILL.md', 'utf8')
+check('learn-taste uses DSH session log path', learnTaste.includes('~/.dsh/sessions/') && learnTaste.includes('DSH_SESSION_ID'))
+const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
+check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
+const bundledExtras = {
+  'find-animation-opportunities': '../choreograph/SKILL.md',
+  'improve-animations': 'AUDIT.md',
+  'prototype': 'PICKER.md',
+  'review-animations': 'STANDARDS.md',
+  'choreograph': 'RECIPES.md',
+  'break-ui': 'CATALOG.md',
+  'fix-layout-shift': 'CATALOG.md',
+}
+for (const [owner, ref] of Object.entries(bundledExtras)) {
+  const body = await readFile(`skills/${owner}/SKILL.md`, 'utf8')
+  const exists = await access(`skills/${owner}/${ref}`).then(() => true, () => false)
+  check('Emil skill reference stays linked: ' + owner + ' -> ' + ref, body.includes(ref) && exists)
+}
+
 // pi reference standing rules presence (optional; skip when not checked out here)
 let pi = null
 try { pi = await readFile('D:/DEV/pi-paper-design/extensions/paper-mcp.ts', 'utf8') } catch {}

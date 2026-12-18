@@ -1,11 +1,12 @@
 /**
- * Paper design skills registered into a skill registry.
+ * Bundled design skills registered into a skill registry.
  *
  * Skill bodies live on disk as SKILL.md files (with frontmatter) and are read
- * at module load, so the bundled registry and the shipped files cannot drift.
- * paper-design is the tool + JSX workflow reference; paper-components is the
- * component-focused companion (props, slots, overrides, limits) and
- * paper-component-patterns is the recipe index with reference files.
+ * at module load. Descriptions and disable-model-invocation flags come from
+ * each file's frontmatter, so the registry and the shipped skills cannot drift.
+ *
+ * Alongside the Paper-specific skills this bundles Emil Kowalski's general UI,
+ * motion, and design-engineering skills (MIT) from emilkowalski/skills.
  *
  * @module dsh-paper-design/src/skills
  */
@@ -19,40 +20,38 @@ export interface SkillRegistryTarget {
   register(skill: SkillRegistration): () => void
 }
 
-interface BundledSkill {
-  name: string
-  description: string
-}
-
-const BUNDLED_SKILLS: readonly BundledSkill[] = [
-  {
-    name: 'code-to-design',
-    description: "Generate a Paper design from the project's codebase — using its tokens, styles, and components as context.",
-  },
-  {
-    name: 'design-to-code',
-    description: "Turn a Paper design into production code using the project's existing conventions.",
-  },
-  {
-    name: 'paper-design',
-    description: 'Use when designing in Paper via paper_* tools. Tool reference, JSX workflow rules, and guide index — including Paper components.',
-  },
-  {
-    name: 'paper-components',
-    description: 'Use with paper-design when a Paper file has components or you are building reusable UI — authoring component code, props, slots, overrides, breaking changes, links, limits and data-driven patterns.',
-  },
-  {
-    name: 'paper-component-patterns',
-    description: 'Recipe index for building the proven Paper component patterns — reusable primitives, data-driven screens, variant galleries, design-system audits, spec sheets, and shader-backed decoration.',
-  },
-  {
-    name: 'paper-image-generation',
-    description: 'Use when a Paper task involves paper-gen:// generation — AI raster images, image edits with reference_nodes, GIF models, or Quiver 2.5 editable SVG. Covers the model catalogue, costs, URL contract, polling lifecycle, reading results, validation, and gotchas.',
-  },
-  {
-    name: 'ui-research',
-    description: "Research a UI question before building — open the products, open-source components, and docs that solve it best, measure what they do (states, keyboard, motion, copy), and turn it into one recommendation with exact values for this project. Can deliver the result as a handoff prompt for another agent. Use when the user asks to research a component, pattern, flow, or interaction, asks \"how do the best apps do this?\", wants references, prior art, or inspiration before designing, or asks for UI research to hand off. Not for research unrelated to interfaces. Pairs with paper-design when the next step is a Paper build; the research board can live in Paper's Scratchpad.",
-  },
+const BUNDLED_SKILLS: readonly string[] = [
+  // Paper-specific skills in this plugin.
+  'code-to-design',
+  'design-to-code',
+  'paper-design',
+  'paper-components',
+  'paper-component-patterns',
+  'paper-image-generation',
+  // Emil Kowalski's UI, motion, and design-engineering skills (MIT).
+  'ui-research',
+  'animate',
+  'animate-expo',
+  'animation-performance',
+  'animation-vocabulary',
+  'apple-design',
+  'ask-emil',
+  'ask-sonner',
+  'break-ui',
+  'choreograph',
+  'emil-design-eng',
+  'find-animation-opportunities',
+  'fix-layout-shift',
+  'gestures',
+  'improve-animations',
+  'interrupt-ui',
+  'learn-taste',
+  'mobile-native',
+  'pick-ui-library',
+  'prototype',
+  'remove-animations',
+  'review-animations',
+  'write-swift',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */
@@ -63,14 +62,32 @@ function readSkillBody(name: string): string {
   return readFileSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url), 'utf8')
 }
 
-/** Register the bundled paper design skills. Returns a disposer. */
+/** Read a skill's routing metadata from its YAML frontmatter. */
+function parseSkillFrontmatter(name: string, content: string): { description: string; modelInvocable: boolean } {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content)
+  if (match === null) throw new Error(`skill ${name}: missing YAML frontmatter`)
+  const frontmatter = match[1]
+  const description = /^description:\s*(.+)$/m.exec(frontmatter)?.[1]?.trim()
+  if (description === undefined || description.length === 0) {
+    throw new Error(`skill ${name}: missing frontmatter description`)
+  }
+  const modelInvocable = !/^disable-model-invocation:\s*true\s*$/m.test(frontmatter)
+  return { description, modelInvocable }
+}
+
+/** Register the bundled skills. Returns a disposer. */
 export function applySkills(skills: SkillRegistryTarget): () => void {
-  const disposers = BUNDLED_SKILLS.map(({ name, description }) => skills.register({
-    name,
-    description,
-    source: 'bundled',
-    content: readSkillBody(name),
-    resourceBase: { kind: 'directory', path: `${SKILLS_ROOT}/${name}` },
-  }))
+  const disposers = BUNDLED_SKILLS.map((name) => {
+    const content = readSkillBody(name)
+    const { description, modelInvocable } = parseSkillFrontmatter(name, content)
+    return skills.register({
+      name,
+      description,
+      source: 'bundled',
+      content,
+      resourceBase: { kind: 'directory', path: `${SKILLS_ROOT}/${name}` },
+      ...(modelInvocable ? {} : { invocation: { modelInvocable: false, userInvocable: true } }),
+    })
+  })
   return () => { for (const dispose of disposers) dispose() }
 }

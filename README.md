@@ -2,7 +2,7 @@
 
 Paper Design MCP bridge as a [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) bundle.
 
-Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), registers every Paper tool as a native `paper_*` tool with image screenshot support, injects JSX/component-aware design guidance, registers the Paper skills, and exposes reconnect + OAuth auth commands.
+Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), registers every Paper tool as a native `paper_*` tool with image screenshot support, injects JSX/component-aware design guidance, registers the bundled Paper and UI skills, and exposes reconnect + OAuth auth commands.
 
 ## What it provides
 
@@ -14,7 +14,8 @@ Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), reg
 - **In-band field errors** — some Paper tools reject a prop or style with `isError` unset and an `errors: [{ nodeId, error }]` array in the payload (e.g. an invalid enum in `update_props`). The bridge prepends a ⚠ warning block to the tool result and still includes the real message when `isError` is set (e.g. `Invalid JSX: ...` compile errors in `write_jsx_component`).
 - **Image screenshot forwarding** — `get_screenshot` image blocks are decoded and durably committed through `ctx.attachments` (`saveImage`), then emitted as attachment-backed image blocks (and deferred as plugin-sourced context for nested `run_code` dispatches), so screenshots reach image-capable models.
 - **Cursor-parity guidance** — standing rules injected as a system-prompt section (order 150), plus the full `paper-mcp-instructions` guide injected for the first 2 agent turns after connect/reconnect. The bridge prefetches the guide at connect; `paper_get_guide` also caches it.
-- **Skills** — `code-to-design`, `design-to-code` (Cursor Paper plugin bodies), `paper-design` (tool reference + JSX workflow + guide index), `paper-components` (component model, slots, overrides, limits), `paper-component-patterns` (seven recipe references: reusable primitives, data-driven screens, variant galleries, design-system audits, spec sheets, shader decoration, Quiver SVG), and **`paper-image-generation`** (the full `paper-gen://` model catalogue, costs, URL contract, polling lifecycle, results and validation), plus **`ui-research`** — Emil Kowalski's UI research skill (MIT, adapted): pick 4–6 references, measure real interfaces, end with one recommendation; includes an optional Paper Scratchpad workflow for research boards. Bodies are read from `skills/*/SKILL.md` at load and each skill exposes its directory as `resourceBase` for the pattern references, so the registry and shipped files stay in sync.
+- **Skills (29 bundled)** — Paper skills: `code-to-design`, `design-to-code`, `paper-design` (tool reference + JSX workflow + guide index), `paper-components` (component model, slots, overrides, limits), `paper-component-patterns` (seven recipe references: reusable primitives, data-driven screens, variant galleries, design-system audits, spec sheets, shader decoration, Quiver SVG), `paper-image-generation` (the full `paper-gen://` model catalogue, costs, URL contract, polling lifecycle, results and validation). General UI & motion skills from Emil Kowalski's `emilkowalski/skills` (MIT, see License): `ui-research`, `emil-design-eng`, `animate`, `animate-expo`, `choreograph`, `gestures`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `animation-performance`, `animation-vocabulary`, `apple-design`, `pick-ui-library`, `prototype`, `mobile-native`, `break-ui`, `fix-layout-shift`, `interrupt-ui`, `learn-taste`, `ask-emil`, `ask-sonner`, `write-swift`. Bodies are read from `skills/*/SKILL.md` at load; descriptions and `disable-model-invocation` flags come from each file's frontmatter, and each skill exposes its directory as `resourceBase` for reference files.
+- **Emil skills + Paper** — `ui-research` adds an optional Paper Scratchpad workflow for its research board, `ask-emil` routes to the plugin's Paper skills, and `learn-taste` reads DSH session logs. Five upstream skills marked `disable-model-invocation: true` (`ask-emil`, `learn-taste`, `pick-ui-library`, `prototype`, `review-animations`) remain user-invocable only.
 - **`/paper-reconnect`** — re-initializes the MCP session, **(re)registers the `paper_*` tools**, refreshes the guide cache, and resets the early-turn guide-injection budget.
 - **Late-start recovery** — DSH is usually booted long before Paper Desktop is opened, so a failed first connection is not terminal: the bridge retries in the background (10s by default; `retryMs` changes it) and publishes the tools as soon as the server answers. The prompt section, skills, and commands register up front, so `/paper-reconnect` exists even while Paper is closed.
 - **MCP OAuth auth** (Cursor parity) — a discovery-driven OAuth 2.1 client: RFC 8414/OIDC discovery probe → RFC 7591 dynamic client registration → PKCE (RFC 7636) authorization via loopback redirect → token exchange/refresh → bearer-token attachment with 401/403 `WWW-Authenticate` challenge handling (RFC 9728). Tokens persist to `$DSH_HOME/paper-design/oauth.json`. Paper Desktop currently runs unauthenticated on localhost (no discovery/challenge), so the bridge stays dormant there and the auth layer activates only when a server advertises or challenges auth. Commands:
@@ -36,7 +37,7 @@ Add this package to the profile and its `bundles` list, e.g. in `~/.dsh/profiles
 ```json
 {
   "dependencies": {
-    "@try-works/dsh-paper-design": "^0.1.13"
+    "@try-works/dsh-paper-design": "^0.1.14"
   },
   "dsh": {
     "profile": {
@@ -97,4 +98,4 @@ pnpm test                             # everything above
 
 ## License
 
-MIT. The bundled `ui-research` skill is adapted from [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT, Copyright (c) 2026 Emil Kowalski) — see `skills/ui-research/LICENSE` and `NOTICE.md`.
+MIT for this plugin. Twenty-three bundled UI skills are from [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT, Copyright (c) 2026 Emil Kowalski): see the `LICENSE` and `NOTICE.md` alongside each `skills/<name>/SKILL.md`. `ui-research`, `ask-emil`, and `learn-taste` are adapted for DSH and Paper as noted in their `NOTICE.md`.
