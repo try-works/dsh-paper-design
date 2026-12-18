@@ -49,6 +49,10 @@ const BUNDLED_SKILLS: readonly BundledSkill[] = [
     name: 'paper-image-generation',
     description: 'Use when a Paper task involves paper-gen:// generation — AI raster images, image edits with reference_nodes, GIF models, or Quiver 2.5 editable SVG. Covers the model catalogue, costs, URL contract, polling lifecycle, reading results, validation, and gotchas.',
   },
+  {
+    name: 'ui-research',
+    description: "Research a UI question before building — open the products, open-source components, and docs that solve it best, measure what they do (states, keyboard, motion, copy), and turn it into one recommendation with exact values for this project. Can deliver the result as a handoff prompt for another agent. Use when the user asks to research a component, pattern, flow, or interaction, asks \"how do the best apps do this?\", wants references, prior art, or inspiration before designing, or asks for UI research to hand off. Not for research unrelated to interfaces. Pairs with paper-design when the next step is a Paper build; the research board can live in Paper's Scratchpad.",
+  },
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */

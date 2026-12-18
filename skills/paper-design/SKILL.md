@@ -17,6 +17,7 @@ Use this skill for the tool reference and workflow when working with Paper throu
 | `paper-components` skill | Component model, props/slots/overrides, limits |
 | `paper-component-patterns` skill | Seven recipe references: primitives, data-driven screens, variant galleries, audits, spec sheets, shaders, Quiver SVG |
 | `paper-image-generation` skill | Model catalogue, costs, URL contract, polling, results and validation for `paper-gen://` generation |
+| `ui-research` skill | Before building a UI pattern: research 4–6 references into one recommendation (can write the board to Paper's Scratchpad) |
 
 ## Guide topics — paper_get_guide({ topic })
 

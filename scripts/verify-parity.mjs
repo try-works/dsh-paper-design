@@ -68,6 +68,16 @@ check('paper-image-generation has frontmatter name', /^---\s*\nname: paper-image
 check('generation skill covers models and lifecycle', generationSkill.includes('paper-gen://') && generationSkill.includes('quiver-arrow') && generationSkill.includes('imageGeneration'))
 check('generation skill warns about usage', generationSkill.includes('spends') && generationSkill.includes('only when the user explicitly asked'))
 
+// ui-research: merged MIT skill (emilkowalski/skills) with a Paper Scratchpad workflow.
+const uiResearch = await readFile('skills/ui-research/SKILL.md', 'utf8')
+check('ui-research has frontmatter name', /^---\s*\nname: ui-research\s*\n/.test(uiResearch))
+check('ui-research has the Paper Scratchpad workflow', uiResearch.includes('Paper Scratchpad') && uiResearch.includes('paper_list_resources') && uiResearch.includes('paper_create_page'))
+check('ui-research has Emil Kowalski attribution', uiResearch.includes('Emil Kowalski'))
+const uiResearchLicense = await readFile('skills/ui-research/LICENSE', 'utf8')
+check('ui-research LICENSE is MIT with copyright', uiResearchLicense.includes('MIT License') && uiResearchLicense.includes('Emil Kowalski'))
+const uiResearchNotice = await readFile('skills/ui-research/NOTICE.md', 'utf8')
+check('ui-research NOTICE records the source and modifications', uiResearchNotice.includes('emilkowalski/skills') && uiResearchNotice.includes('Changes for dsh-paper-design'))
+
 // pi reference standing rules presence (optional; skip when not checked out here)
 let pi = null
 try { pi = await readFile('D:/DEV/pi-paper-design/extensions/paper-mcp.ts', 'utf8') } catch {}

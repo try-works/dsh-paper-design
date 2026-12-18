@@ -98,7 +98,7 @@ async function mountBridge(config: { endpoint: string; retryMs: number; refreshM
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolRegistry, {})
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(CommandRuntime)
   await ctx.plugin(SkillRegistry)
 

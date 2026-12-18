@@ -19,7 +19,7 @@ describe('dsh-paper-design bridge', () => {
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
-    await ctx.plugin(NativeToolRegistry, {})
+    await ctx.plugin(NativeToolRegistry)
     const fiber = await ctx.plugin(plugin)
 
     let names: string[] = []

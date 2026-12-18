@@ -15,7 +15,7 @@ await ctx.plugin(SessionDataService, [])
 await ctx.plugin(SessionProjectionRegistry)
 await ctx.plugin(SystemPrompt)
 await ctx.plugin(ToolRuntime)
-await ctx.plugin(NativeToolRegistry, {})
+await ctx.plugin(NativeToolRegistry)
 const fiber: any = await ctx.plugin(plugin)
 
 // apply() runs an async generator effect; poll until paper_* tools appear.
