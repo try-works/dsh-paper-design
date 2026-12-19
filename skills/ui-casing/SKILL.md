@@ -5,6 +5,8 @@ description: Keep the letter case of UI text consistent across a product — but
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — UI Casing exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa8/aL1Y) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # UI casing
 
 Casing is a design decision that erodes one pull request at a time. The designer picks Sentence case for buttons; six months later the product has "Save changes", "Delete Account", "CONTINUE" and "add member" on the same screen, because nobody who touched those strings knew there was a rule. No single change looked wrong. The whole thing does.

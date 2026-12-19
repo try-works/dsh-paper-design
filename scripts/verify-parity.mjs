@@ -131,8 +131,8 @@ check('dimensional-icons LICENSE is MIT with Batuhan Karasakal copyright', dimen
 check('dimensional-icons NOTICE records source and changes', dimensionalNotice.includes('batuhankarasakal/Skills') && dimensionalNotice.includes('Changes for dsh-paper-design'))
 check('skills registry lists dimensional-icons', skillsSource.includes("'dimensional-icons'"))
 
-// Paper reference links: 24 canon exhibits + dimensional-icons appendix.
-const paperRefPaths = {"swiss-grids":"Pa2/aB44","bringhurst-typography":"Pa2/aB7P","visual-literacy":"Pa2/aBA2","albers-color":"Pa2/aBDX","wada-color":"Pa2/aBI3","kare-icons":"Pa2/aBN8","rams-design":"Pa3/aBTP","rand-form-function":"Pa3/aBZE","ibm-design-guide":"Pa3/aC32","vignelli-wayfinding":"Pa3/aC8D","sbb-design-system":"Pa3/aCE9","teenage-engineering":"Pa3/aCKA","tufte-information-design":"Pa4/a4X6","hara-designing-design":"Pa4/a567","norman-affordances":"Pa4/a5GF","krug-usability":"Pa4/a5S9","apple-hig":"Pa4/a62R","bloomberg-density":"Pa4/a69Q","fluid-interfaces":"Pa5/aA9V","inventing-on-principle":"Pa5/aADU","refactoring-ui":"Pa5/aAJT","linear-keyboard-ui":"Pa5/aANM","stripe-docs-checkout":"Pa5/aATD","ai-for-ui":"Pa5/aAYB","dimensional-icons":"Pa6/aCW2"}
+// Paper reference links: 36 exhibits (24 canon + Dimensional Icons appendix + 11 behavior skills).
+const paperRefPaths = {"swiss-grids":"Pa2/aB44","bringhurst-typography":"Pa2/aB7P","visual-literacy":"Pa2/aBA2","albers-color":"Pa2/aBDX","wada-color":"Pa2/aBI3","kare-icons":"Pa2/aBN8","rams-design":"Pa3/aBTP","rand-form-function":"Pa3/aBZE","ibm-design-guide":"Pa3/aC32","vignelli-wayfinding":"Pa3/aC8D","sbb-design-system":"Pa3/aCE9","teenage-engineering":"Pa3/aCKA","tufte-information-design":"Pa4/a4X6","hara-designing-design":"Pa4/a567","norman-affordances":"Pa4/a5GF","krug-usability":"Pa4/a5S9","apple-hig":"Pa4/a62R","bloomberg-density":"Pa4/a69Q","fluid-interfaces":"Pa5/aA9V","inventing-on-principle":"Pa5/aADU","refactoring-ui":"Pa5/aAJT","linear-keyboard-ui":"Pa5/aANM","stripe-docs-checkout":"Pa5/aATD","ai-for-ui":"Pa5/aAYB","dimensional-icons":"Pa6/aCW2","table-behaviors":"Pa7/aHR4","hover-intent":"Pa7/aI13","drag-physics":"Pa7/aI7J","toast-stack":"Pa7/aIHU","list-motion":"Pa7/aISQ","interaction-states":"Pa7/aJ4G","surface-morph":"Pa8/aKEF","perceived-speed":"Pa8/aKJQ","text-motion":"Pa8/aKPO","line-illustrations":"Pa8/aKV1","ui-casing":"Pa8/aL1Y"}
 let paperRefsOk = 0
 for (const [slug, path] of Object.entries(paperRefPaths)) {
   const body = await readFile(`skills/${slug}/SKILL.md`, 'utf8')
@@ -141,7 +141,7 @@ for (const [slug, path] of Object.entries(paperRefPaths)) {
   if (ok) paperRefsOk++
   else check('Paper reference link: ' + slug, false, url)
 }
-check('Paper reference links exist for all 25 skills', paperRefsOk === 25, paperRefsOk + '/25')
+check('Paper reference links exist for all 36 skills', paperRefsOk === 36, paperRefsOk + '/36')
 const noAiSlop = await readFile('skills/no-ai-design-slop/SKILL.md', 'utf8')
 check('no-ai-design-slop has frontmatter name', /^---\s*\nname: no-ai-design-slop\s*\n/.test(noAiSlop))
 check('no-ai-design-slop has the DSH Paper note', noAiSlop.includes('**In dsh-paper-design:**') && noAiSlop.includes('paper_get_screenshot'))

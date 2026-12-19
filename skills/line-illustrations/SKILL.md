@@ -5,6 +5,8 @@ description: Draw small, Linear-style monochrome line illustrations (spot art fo
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Line Illustrations exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa8/aKV1) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Line illustrations
 
 Small line drawings fail in one of two ways. Either every item gets the same rounded panel with a few lines in it, so the set looks consistent and says nothing, or each one is drawn freely and the set stops looking like a set. This skill keeps both: **one shared drawing style, and one recognizable object per item, chosen for what that item means.**

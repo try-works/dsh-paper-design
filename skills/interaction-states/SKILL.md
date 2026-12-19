@@ -5,6 +5,8 @@ description: Make every interactive element answer the user at every moment — 
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Interaction States exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa7/aJ4G) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Interaction states
 
 Most controls are designed in one state: at rest. The rest is left to defaults. The button has a hover but nothing happens when you press it, so you click twice. Someone wrote `outline: none` because the ring looked ugly, and keyboard users lost their place. On a phone, the hover color stays on after a tap and the button looks stuck. Submit turns grey and says nothing about why. "Save" becomes "Saving…", the button shrinks, and the Cancel button beside it moves. The request is slow, so the user clicks again and the comment posts twice. The error appears at the top of the page, far from the field that caused it. None of these looks broken in a screenshot. In use, they make a product feel unsure of itself.

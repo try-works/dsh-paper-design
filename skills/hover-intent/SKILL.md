@@ -5,6 +5,8 @@ description: Make menus, tooltips and hover cards read what the pointer means in
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Hover Intent exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa7/aI13) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Hover intent
 
 Hover is the one input where the interface has to guess. Most products don't guess; they react. The pointer crosses "Share" on its way to the submenu "Move to" just opened, so "Share" replaces it and the folder you were aiming for is gone. To stop that, someone added a 500 ms delay to every submenu, and now the menu feels broken when you stop on an item and wait. The dropdown under the nav sits 8 px below its trigger, the pointer falls into the gap and it snaps shut. Every icon in the toolbar has its own tooltip with its own delay, so reading the third one takes as long as the first, or none have a delay and they flash past like a strobe. On a phone, a tap shows the tooltip and leaves it over the button. The hover card on a name closes as soon as you head for the Follow button in it. Hover-only row actions can't be reached with Tab. None of it is visible in a screenshot. In use, the interface feels like it's fighting the hand.

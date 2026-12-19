@@ -18,7 +18,7 @@ Connects to the **Paper Desktop** MCP server (`http://127.0.0.1:29979/mcp`), reg
 - **Review without stealing focus** — standing rules and skills forbid computer use / GUI automation for reviewing Paper designs. Agents use Paper MCP screenshots and structure (`paper_get_screenshot`, `paper_get_jsx`, `paper_get_computed_styles`, `get_node_info`) or programmatic pixel checks, and headless / background browser automation for web UI. Foreground GUI only when the user explicitly asks, after a warning.
 - **Cursor-parity guidance** — standing rules injected as a system-prompt section (order 150), plus the full `paper-mcp-instructions` guide injected for the first 2 agent turns after connect/reconnect. The bridge prefetches the guide at connect; `paper_get_guide` also caches it.
 - **Skills (70 bundled)** — Paper skills: `code-to-design`, `design-to-code`, `paper-design` (tool reference + JSX workflow + guide index), `paper-components` (component model, slots, overrides, limits), `paper-component-patterns` (seven recipe references: reusable primitives, data-driven screens, variant galleries, design-system audits, spec sheets, shader decoration, Quiver SVG), `paper-image-generation` (the full `paper-gen://` model catalogue, costs, URL contract, polling lifecycle, results and validation). General UI & motion skills from Emil Kowalski's `emilkowalski/skills` (MIT, see License): `ui-research`, `emil-design-eng`, `animate`, `animate-expo`, `choreograph`, `gestures`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `animation-performance`, `animation-vocabulary`, `apple-design`, `pick-ui-library`, `prototype`, `mobile-native`, `break-ui`, `fix-layout-shift`, `interrupt-ui`, `learn-taste`, `ask-emil`, `ask-sonner`, `write-swift`. Bodies are read from `skills/*/SKILL.md` at load; descriptions and `disable-model-invocation` flags come from each file's frontmatter, and each skill exposes its directory as `resourceBase` for reference files.
-- **Skill index (`design-skill-index`)** — model-invocable entry point that maps all 59 bundled skills by job, trigger, and reason, with quick task routes and stacks for Paper work, UI craft, motion, copy, anti-slop audits, research, and the 24 design-canon references.
+- **Skill index (`design-skill-index`)** — model-invocable entry point that maps all 70 bundled skills by job, trigger, and reason, with quick task routes and stacks for Paper work, UI craft, motion, copy, anti-slop audits, research, and the 24 design-canon references plus 11 interface-behavior skills.
 - **Polish workflow (`polish`)** — Emil Kowalski's five-step "Polish Your Product" workflow: `break-ui` → `fix-layout-shift` → `mobile-native` → `review-animations` → `emil-design-eng`, applying each step's fixes before the next. Model-invocable; it reads the user-only `review-animations` instructions directly from its bundled sibling folder and links from `ask-emil`.
 - **Design-canon references (24)** — one focused, source-based skill per influence: `swiss-grids`, `bringhurst-typography`, `visual-literacy`, `albers-color`, `wada-color`, `rams-design`, `rand-form-function`, `ibm-design-guide`, `vignelli-wayfinding`, `sbb-design-system`, `hara-designing-design`, `tufte-information-design`, `kare-icons`, `norman-affordances`, `krug-usability`, `apple-hig`, `inventing-on-principle`, `fluid-interfaces`, `refactoring-ui`, `teenage-engineering`, `bloomberg-density`, `linear-keyboard-ui`, `stripe-docs-checkout`, `ai-for-ui`. Each is an original synthesis with linked sources and a provenance NOTICE; research briefs live under `experiments/design-research/`.
 - **Dimensional icons (`dimensional-icons`)** — Batuhan Karasakal's MIT skill for consistent sets of Airbnb-style 3D icons: one prompt template and approved style anchor, a white-to-alpha cutout, a zero-dependency `<dim-icon>` web component with measured tap/select motion, and checker/generator scripts. Bundled with its `scripts/`, `examples/`, `agents/`, license, and notice; `<this-skill>` maps to the skill's `resourceBase.path`.
@@ -47,7 +47,7 @@ Add this package to the profile and its `bundles` list, e.g. in `~/.dsh/profiles
 ```json
 {
   "dependencies": {
-    "@try-works/dsh-paper-design": "^0.3.0"
+    "@try-works/dsh-paper-design": "^0.3.1"
   },
   "dsh": {
     "profile": {
@@ -80,7 +80,7 @@ Then `pnpm install` in the profile and restart the running DSH process. The pack
 
 ## Paper reference guide
 
-The 24 design-canon skills and `dimensional-icons` each carry a **Paper reference** link to their before/after exhibit in [The Canon at Work field guide](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS). The guide contains 24 canon exhibits plus the Dimensional Icons appendix; open a skill’s link with `paper_open_file` to inspect the outcome in Paper.
+All 36 referenced skills carry a **Paper reference** link to their before/after exhibit in [The Canon at Work field guide](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS). The guide contains 24 canon exhibits, the Dimensional Icons appendix, and two interface-behavior sections covering the 11 Batuhan Karasakal skills. Open a skill’s link with `paper_open_file` to inspect the outcome in Paper.
 
 ## Development
 

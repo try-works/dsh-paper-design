@@ -19,6 +19,8 @@ This is the map for every skill bundled with the plugin: **69 skills plus this i
 >
 > **Review without stealing focus:** never use computer use / GUI automation to review Paper designs — it takes over the user’s desktop and steals their attention. Use the Paper MCP (`paper_get_screenshot`, `paper_get_jsx`, `paper_get_computed_styles`, `paper_get_basic_info`, `get_node_info`) or programmatic pixel checks instead. For web UI, use a headless browser or background browser automation, not foreground GUI. Only use the foreground when the user explicitly asks, and warn that it will take focus first.
 
+> **Paper references:** the canon, appendix, and behavior skills open with a **Paper reference** link to their before/after exhibit in *The Canon at Work* (Paper file `01MA60STA2C4S5GWVG9T4MCFCS`, 7 sections). Open it with `paper_open_file` when you need to see the intended outcome, not just read the rule.
+
 ## Quick routes
 
 | If the task is… | Start with | Add | Why this route |

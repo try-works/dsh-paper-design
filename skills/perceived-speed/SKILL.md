@@ -5,6 +5,8 @@ description: Make a product feel fast without making the server faster — skele
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change. Its optional `--url` check uses headless Chrome, never the foreground GUI.
 
+> **Paper reference:** [The Canon at Work — Perceived Speed exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa8/aKJQ) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Perceived speed
 
 Most products are slower in feel than in fact. A request that takes 180 ms flashes a spinner for eleven frames. A list loads behind a skeleton of three grey bars, then arrives as ten cards of a different shape and pushes the footer off the screen. The hero image has no height, so the headline you started reading drops 400 px when it lands. A like waits for the server before the heart fills, so the tap feels ignored. Every navigation wipes the page to white, shows a centred spinner, and paints the new page in pieces. A banner slides in at the top two seconds later and the button you were reaching for moves. An upload bar goes 60%, 58%, 90%, sits at 99% for a minute, and resets for the next phase. None of it is slow. All of it feels slow.

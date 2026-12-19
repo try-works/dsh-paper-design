@@ -5,6 +5,8 @@ description: Make anything you drag follow the finger 1:1 and let go with physic
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Drag Physics exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa7/aI7J) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Drag physics
 
 A drag is the one place where the interface is in the user's hand, and most products let go of it. The sheet trails a few pixels behind the finger because `transition: transform 300ms` is still on. It moves with `top`, so every frame lays out the page. On a phone the browser decides the gesture is a scroll, fires `pointercancel`, and the sheet stops after eight pixels. You flick it down hard and it bounces back, because it only closes when you drag it past half its height; drag it slowly past the line and it closes when you didn't mean it. At the top it stops dead against an invisible wall. When you let go it starts from zero speed on a fixed 300 ms ease, so the motion visibly brakes and restarts. While it settles you can't touch it. A toast only goes away from its ✕. None of this is broken in a screenshot. In the hand, it feels like pushing a picture of a thing instead of the thing.

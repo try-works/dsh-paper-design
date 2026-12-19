@@ -5,6 +5,8 @@ description: Make surfaces open from where they came from and close back into it
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Surface Morph exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa8/aKEF) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Surface morph
 
 Every surface in an interface comes from somewhere. A menu belongs to its button, a dialog to the action that asked for it, a detail view to the card you clicked, a full composer to the one-line box you were about to type in. Most products throw that away. The menu scales up from its own centre, so it seems to grow out of the air next to the button. The confirm dialog fades in at the middle of the screen. The card opens a page that has nothing to do with where the card was, and on Back the list is just there again. The tooltip pops out of a point with `scale(0)`. The composer jumps from one line to four and pushes the chat up in a single frame. On close, `display: none` removes it all at once, and focus falls to `<body>`. None of it is broken. The eye simply has to find its place again, every time.

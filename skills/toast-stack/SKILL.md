@@ -5,6 +5,8 @@ description: Make notifications and toasts feel crafted — new toasts slide in 
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Toast Stack exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa7/aIHU) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Toast stack
 
 Toasts are the one part of an interface that talks while the user is doing something else, and most of them talk badly. Three uploads finish and three toasts pile up on top of the Save button. The message closes after two seconds, while it is still being read, or while the pointer is on its Retry. The tab was in the background, so nobody ever saw it. "Uploading…" disappears and a second toast, "Uploaded", pops in somewhere else. Deleting a row asks "Are you sure?" every single time, so people stop reading and click Yes, and the one time it mattered there is no way back. A failing sync toasts the same error every five seconds. The screen reader hears none of it, or hears all of it as an interruption; the keyboard user is yanked into a toast they didn't ask for, and can't reach the one with the button.

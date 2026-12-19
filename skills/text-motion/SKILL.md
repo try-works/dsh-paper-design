@@ -5,6 +5,8 @@ description: Make text that changes feel crafted instead of janky — odometer n
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Text Motion exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa8/aKPO) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Text motion
 
 Text is the part of an interface that changes most, and it is usually changed by replacing it. A counter goes from 999 to 1,000 and the whole row shifts left by a digit. A price updates every second and its width wobbles, because a 1 is narrower than an 8. A hero headline swaps its last word in one frame. A streamed AI reply shows half a word at the end of a line, then the word grows and jumps to the next line; the markdown is parsed again on every token; the page scrolls you back to the bottom while you are trying to read. A screen reader announces "1,2… 1,28… 1,280". No single one looks broken. Together they make a product feel cheap.

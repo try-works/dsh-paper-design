@@ -5,6 +5,8 @@ description: Make data tables behave like a crafted product instead of a default
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — Table Behaviors exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa7/aHR4) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Table behaviors
 
 Most data tables are a `<table>` with data in it and nothing else decided. The header scrolls away, or it sticks but the rows show through it, or a status badge paints over it on the way up. Clicking "Risk" reorders forty rows in one frame and there is no way to tell which way it sorted, except a ▲ that turns into a ▼. The columns are as wide as their content, so they shift when the data loads, again when you sort, and again on page two. Selecting twelve rows takes twelve clicks, and select-all shows an empty box while five rows are selected. The row is clickable, so clicking its "…" menu opens the row as well, and trying to copy an email from it navigates away. The actions appear on hover, which a phone doesn't have. Refresh replaces the whole table with a spinner, and you lose your place, your selection and your scroll. None of it looks broken in a screenshot. In use, it feels like a prototype.

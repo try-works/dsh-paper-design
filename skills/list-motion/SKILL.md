@@ -5,6 +5,8 @@ description: Make lists and grids that change without jumping — a task added a
 
 > **In dsh-paper-design:** the skill result includes `resourceBase.path` — that directory is `<this-skill>` in the commands below and contains this skill’s `scripts/` (and any `agents/` or `examples/`). Run the bundled Node scripts from there; they use only Node built-ins. Copy runtime files into the user’s project only when this skill calls for it, as a normal project change.
 
+> **Paper reference:** [The Canon at Work — List Motion exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa7/aISQ) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # List motion
 
 A list is where an interface changes shape most often, and it usually changes in one frame. A task is checked off and vanishes; every row below jumps up a slot, and the eye loses its place. A sort reshuffles twenty rows at once and nobody can tell where anything went. A new row appears at the top and pushes the one you were about to tap out from under your finger. A live feed adds three posts while you read the fourth, and the page lurches down. In React, rows keyed by index don't move at all on a sort: each node just gets someone else's text. The delete animation was written as `height: auto` with a transition, so it snaps anyway. None of this looks broken in a screenshot. All of it makes a product feel careless.
