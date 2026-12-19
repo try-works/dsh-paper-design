@@ -79,6 +79,8 @@ const BUNDLED_SKILLS: readonly string[] = [
   'linear-keyboard-ui',
   'stripe-docs-checkout',
   'ai-for-ui',
+  // Batuhan Karasakal's dimensional-icon skill (MIT), bundled with its scripts and examples.
+  'dimensional-icons',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */

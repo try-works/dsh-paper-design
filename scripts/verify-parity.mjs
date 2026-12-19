@@ -118,6 +118,18 @@ for (const name of referenceSkills) {
 }
 check('skills registry lists all design reference skills', referenceSkills.every(n => skillsSource.includes(`'${n}'`)))
 check('skills registry supports folded YAML descriptions', skillsSource.includes('block scalar') && skillsSource.includes('replace(/\\s+/g'))
+const dimensionalIcons = await readFile('skills/dimensional-icons/SKILL.md', 'utf8')
+check('dimensional-icons has frontmatter name', /^---\s*\nname: dimensional-icons\s*\n/.test(dimensionalIcons))
+check('dimensional-icons has the DSH resourceBase note', dimensionalIcons.includes('**In DSH:**') && dimensionalIcons.includes('resourceBase.path'))
+for (const file of ['scripts/generate-icons.mjs', 'scripts/cutout.mjs', 'scripts/check-dimensional-icons.mjs', 'scripts/dimensional-icons.js', 'examples/icons.json', 'agents/openai.yaml']) {
+  const ok = await access('skills/dimensional-icons/' + file).then(() => true, () => false)
+  check('dimensional-icons bundles ' + file, ok)
+}
+const dimensionalLicense = await readFile('skills/dimensional-icons/LICENSE', 'utf8')
+const dimensionalNotice = await readFile('skills/dimensional-icons/NOTICE.md', 'utf8')
+check('dimensional-icons LICENSE is MIT with Batuhan Karasakal copyright', dimensionalLicense.includes('MIT License') && dimensionalLicense.includes('Batuhan Karasakal'))
+check('dimensional-icons NOTICE records source and changes', dimensionalNotice.includes('batuhankarasakal/Skills') && dimensionalNotice.includes('Changes for dsh-paper-design'))
+check('skills registry lists dimensional-icons', skillsSource.includes("'dimensional-icons'"))
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
 check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))
