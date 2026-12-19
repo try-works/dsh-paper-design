@@ -3,6 +3,8 @@ name: vignelli-wayfinding
 description: Massimo Vignelli's 1972 New York City Subway map as a wayfinding method — topological diagrams, a compact geometry and symbol grammar, layered detail and an orientation bridge. Use for transit maps, IA diagrams, flowcharts, network graphs or legends. Not for geographic exploration, page layout (swiss-grids) or quantitative charts (tufte-information-design).
 ---
 
+> **Paper reference:** [The Canon at Work — Vignelli exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa3/aC8D) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Draw the Connections, Not the City: Vignelli's Wayfinding Grammar
 
 Vignelli's 1972 New York City subway map shows how a diagram can clarify a complex network yet lose riders who need a sense of place. Apply its grammar to navigation and relationship-heavy interfaces, with safeguards from its history.

@@ -3,6 +3,8 @@ name: ibm-design-guide
 description: A standards-and-governance discipline from IBM's Graphic Design Guide (1969–1987) and today's IBM Design Language — power-of-two grids, an 8px base unit, disciplined typography, locked logos, and versioned tokens. Use when a brand or product family must stay coherent across screens, teams, formats, or vendors. Not for expressive campaigns (rand-form-function) or single-screen reduction (rams-design).
 ---
 
+> **Paper reference:** [The Canon at Work — IBM Design Guide exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa3/aC32) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # The Manual Is the Product: IBM's Standards Discipline
 
 IBM's Graphic Design Guide treats identity as a system of reproducible decisions, not a logo file. This skill applies that lineage to grids, spacing, typography, logos, and versioning so many hands produce one voice.

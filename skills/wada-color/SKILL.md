@@ -4,6 +4,8 @@ description: >-
   Sanzo Wada's historical color combinations as a palette-discovery method: pick a named two-to-four-color set, assign roles and proportions, and validate it for digital UI. Use for distinctive palettes or brand color direction. Not for contextual testing (albers-color) or hierarchy (visual-literacy).
 ---
 
+> **Paper reference:** [The Canon at Work — Wada exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa2/aBI3) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Borrow a Palette, Not a Formula: Wada's Color Combinations for UI
 
 A Wada set is a casting list, not a finished system: a few named colors with built-in family resemblance and no instructions. This skill casts them into screen roles.

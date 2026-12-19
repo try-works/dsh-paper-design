@@ -3,6 +3,8 @@ name: bringhurst-typography
 description: Robert Bringhurst's The Elements of Typographic Style as a reading-first craft method for measure, leading, type scales, hierarchy and spacing. Use when tuning long-form articles, documentation, editorial interfaces or typographic systems, or reviewing text-heavy screens for legibility. Not for macro-layout grids (swiss-grids), dense control-panel chrome or expressive display work where reading is secondary.
 ---
 
+> **Paper reference:** [The Canon at Work — Bringhurst exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa2/aB7P) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Serve the Reader: Bringhurst's Typographic Craft
 
 Robert Bringhurst's *The Elements of Typographic Style* treats typography as a service craft: meaning and reader come before the designer's expression. This skill turns its principles into screen typography decisions and review checks for text-heavy interfaces.

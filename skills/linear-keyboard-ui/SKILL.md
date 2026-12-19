@@ -3,6 +3,8 @@ name: linear-keyboard-ui
 description: Keyboard-first interface design in the spirit of Linear for dense desktop tools - a context-ranked command menu, single-key shortcuts with visible discovery, and menus that serve pointer and keys alike. Use when designing or reviewing command palettes, shortcut maps, keyboard navigation, or contextual menus. Not for accessibility audits or visual styling.
 ---
 
+> **Paper reference:** [The Canon at Work — Linear Keyboard exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa5/aANM) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Keyboard as the Primary Instrument
 
 Linear's keyboard-first stance: in repeat-use software, the shortest path from intention to action should not require leaving the keys. Use this skill to design command surfaces that reward expertise without hiding the way in.

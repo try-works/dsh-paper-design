@@ -3,6 +3,8 @@ name: kare-icons
 description: Applies Susan Kare's Macintosh icon craft — pixel grids, everyday-object metaphors, sketch-first iteration, actual-size proofing, and purposeful warmth — to modern UI icons, empty states, and error or onboarding art. Use when a small symbol must read at a glance or feel more human; not for detailed illustration or usability audits.
 ---
 
+> **Paper reference:** [The Canon at Work — Kare exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa2/aBN8) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Draw Less, Mean More
 
 Susan Kare made a new computer feel intelligible and welcoming with pictures only 32 by 32 black-or-white pixels. The lesson is not pixel nostalgia: constraint, chosen metaphors, and warmth produce symbols that work harder than ornate ones.

@@ -3,6 +3,8 @@ name: rand-form-function
 description: Paul Rand's method for fusing form and content — state the communication problem, let material shape the grid, reduce marks to one memorable idea, and test readability on non-designers. Use for identities, posters, campaign or hero layouts, or work that looks decorated but purposeless. Not for design-system governance (ibm-design-guide) or reduction-first utility UI (rams-design).
 ---
 
+> **Paper reference:** [The Canon at Work — Paul Rand exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa3/aBZE) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Form and Content as One Act: Paul Rand's Problem-Solving
 
 Paul Rand treated function and beauty as outcomes of one activity: solving a communication problem. This skill turns his essays and interviews into a loop from brief to composition to a lay-readability test.

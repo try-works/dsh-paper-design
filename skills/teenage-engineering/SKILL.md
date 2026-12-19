@@ -3,6 +3,8 @@ name: teenage-engineering
 description: Teenage Engineering's hardware discipline for screens — give controls stable colour-and-shape identities, group them legibly, layer advanced modes under a calm surface, and balance function with playful warmth. Use for device companions, music or creative tools, and compact instrument-like UIs; not dense expert workspaces (bloomberg-density) or general polish (refactoring-ui).
 ---
 
+> **Paper reference:** [The Canon at Work — Teenage Engineering exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa3/aCKA) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Built Like an Instrument: Teenage Engineering's Tactile Interface Discipline
 
 Teenage Engineering makes audio hardware feel rigorous and mischievous at once: a precision tool you want to play with. This skill turns its control logic—functional colour, grouped gestures, a constrained voice—into screen decisions.

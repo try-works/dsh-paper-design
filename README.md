@@ -40,7 +40,7 @@ Add this package to the profile and its `bundles` list, e.g. in `~/.dsh/profiles
 ```json
 {
   "dependencies": {
-    "@try-works/dsh-paper-design": "^0.2.1"
+    "@try-works/dsh-paper-design": "^0.2.2"
   },
   "dsh": {
     "profile": {
@@ -70,6 +70,10 @@ Then `pnpm install` in the profile and restart the running DSH process. The pack
 | `endpoint` | `http://127.0.0.1:29979/mcp` | Paper Desktop MCP endpoint |
 | `retryMs` | `10000` | Retry interval while Paper Desktop is unavailable |
 | `refreshMs` | `5000` | Re-list tools interval while connected (picks up Paper's state-dependent tool surface); `0` disables |
+
+## Paper reference guide
+
+The 24 design-canon skills and `dimensional-icons` each carry a **Paper reference** link to their before/after exhibit in [The Canon at Work field guide](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS). The guide contains 24 canon exhibits plus the Dimensional Icons appendix; open a skill’s link with `paper_open_file` to inspect the outcome in Paper.
 
 ## Development
 

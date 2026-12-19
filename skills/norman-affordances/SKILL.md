@@ -3,6 +3,8 @@ name: norman-affordances
 description: Applies Don Norman's framework of affordances, signifiers, constraints, conventions, feedback, and conceptual models to UI design and critique. Use when users cannot discover or interpret available actions, or when choosing cues for controls and gestures; distinct from krug-usability's page scanning and kare-icons' symbol craft.
 ---
 
+> **Paper reference:** [The Canon at Work — Norman exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa4/a5GF) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Make the Possible Visible
 
 An interface fails not only when an action is impossible, but when it is possible and nobody can tell. Norman's vocabulary helps locate that failure and fix the right layer.

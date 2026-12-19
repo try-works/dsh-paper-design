@@ -4,6 +4,8 @@ description: >-
   SBB’s Lyne design system as a working method for themeable, accessible product UI: semantic colour roles, light/dark and standard/off-brand/safety themes, token scales, button hierarchy, and numeric accessibility floors. Use when building or reviewing enterprise, public-sector, or transport-style interfaces, shaping tokens and components in Paper or code, or diagnosing theming and action-hierarchy drift. Not for data visualisation (use tufte-information-design) or open-ended art direction (use hara-designing-design).
 ---
 
+> **Paper reference:** [The Canon at Work — SBB Design System exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa3/aCE9) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # One Red Thread: Designing with SBB’s Lyne System
 
 A railway runs on repeated, dependable signals; SBB’s Lyne system applies that logic to product UI. Use this skill to design or review governed interfaces built on neutral surfaces, one disciplined red, reusable accessible components, and tokens that survive theme and mode changes.

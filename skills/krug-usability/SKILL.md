@@ -3,6 +3,8 @@ name: krug-usability
 description: Applies Steve Krug's Don't Make Me Think approach — design for scanning and self-evident choices, cut needless copy, make wayfinding obvious, and test with a few real users early — to web and mobile screen reviews, homepages, onboarding, and navigation. Use when clutter or ambiguity slows task completion; distinct from norman-affordances' cue diagnosis and kare-icons' symbol craft.
 ---
 
+> **Paper reference:** [The Canon at Work — Krug exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa4/a5S9) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Design for People Who Scan
 
 Krug's first law: don't make me think. Every label needing decoding, every competing block, every throat-clearing sentence spends attention the user did not plan to give. The cure is not ugliness but ruthless clarity.

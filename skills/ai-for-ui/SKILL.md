@@ -3,6 +3,8 @@ name: ai-for-ui
 description: A method for directing AI coding and design agents toward non-generic UI - encode taste as strict, reasoning-backed rules and skills, make the design system checkable, and run prototype-critique-review loops with concrete heuristics. Use when building or polishing UI with an agent, or authoring reusable design skills and agent rules. Not a motion-only technique.
 ---
 
+> **Paper reference:** [The Canon at Work — AI for UI exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa5/aAYB) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Teach the Agent Your Taste
 
 Emil Kowalski's AI for UI starts with a blunt observation: AI-built interfaces are recognizable — drifting spacing, cheap or excessive motion, a template look. The remedy is not cleverer prompts but transferred judgement: taste made explicit, strict, and checkable.

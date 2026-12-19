@@ -4,6 +4,8 @@ description: >-
   Donis A. Dondis's visual-literacy pass for screens: inventory visual elements, choose the right message mode, and let contrast and composition carry meaning. Use for flat, noisy, or ambiguous layouts, icon selection, and hierarchy reviews. Not for color interaction (albers-color), palette sourcing (wada-color), or grid and type structure (swiss-grids).
 ---
 
+> **Paper reference:** [The Canon at Work — Visual Literacy exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa2/aBA2) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Make the Picture Argue Clearly: A Visual-Literacy Pass
 
 A screen is read as an image before its words. This skill applies Dondis's primer to decide what the image should say, which means say it, and what to remove.

@@ -4,6 +4,8 @@ description: >-
   A concept and art-direction lens from Kenya Hara’s Designing Design: re-design the familiar, make the known unknown, design for the senses, and treat white and emptiness as active communication. Use when a brief needs restraint, warmth, or a fresh view of an everyday product, or when a screen feels cluttered or over-explained. Not a minimalist skin or accessibility waiver; pair with tufte-information-design for data density and sbb-design-system for governed product UI.
 ---
 
+> **Paper reference:** [The Canon at Work — Kenya Hara exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa4/a567) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Make It Unknown Again: Designing with Kenya Hara
 
 Kenya Hara’s *Designing Design* is less a style than a discipline of attention: re-see ordinary things, design for the senses, and let emptiness communicate. Use this skill to reframe a brief before choosing a layout — then keep the result clear and usable.

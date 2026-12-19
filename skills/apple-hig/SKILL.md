@@ -4,6 +4,8 @@ description: >-
   The original 1987 Apple Desktop Interface guidelines as a practical usability lens for web, mobile, and design-tool decisions. Use when designing or auditing visible actions, recognition over recall, consistency, user control, forgiveness, truthful previews, or early user testing. Not a current Apple compliance checklist or motion guide: use fluid-interfaces for motion, apple-design for current Apple craft, and inventing-on-principle for creator tooling.
 ---
 
+> **Paper reference:** [The Canon at Work — Apple HIG exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa4/a62R) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # The Interface as a Promise: Apple's Original HIG
 
 A 1987 Macintosh manual still poses the sharpest usability test: can people see what they can do, predict what will happen, and recover when they guess wrong? This skill turns its principles into design and review decisions for today's interfaces.

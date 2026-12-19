@@ -130,6 +130,18 @@ const dimensionalNotice = await readFile('skills/dimensional-icons/NOTICE.md', '
 check('dimensional-icons LICENSE is MIT with Batuhan Karasakal copyright', dimensionalLicense.includes('MIT License') && dimensionalLicense.includes('Batuhan Karasakal'))
 check('dimensional-icons NOTICE records source and changes', dimensionalNotice.includes('batuhankarasakal/Skills') && dimensionalNotice.includes('Changes for dsh-paper-design'))
 check('skills registry lists dimensional-icons', skillsSource.includes("'dimensional-icons'"))
+
+// Paper reference links: 24 canon exhibits + dimensional-icons appendix.
+const paperRefPaths = {"swiss-grids":"Pa2/aB44","bringhurst-typography":"Pa2/aB7P","visual-literacy":"Pa2/aBA2","albers-color":"Pa2/aBDX","wada-color":"Pa2/aBI3","kare-icons":"Pa2/aBN8","rams-design":"Pa3/aBTP","rand-form-function":"Pa3/aBZE","ibm-design-guide":"Pa3/aC32","vignelli-wayfinding":"Pa3/aC8D","sbb-design-system":"Pa3/aCE9","teenage-engineering":"Pa3/aCKA","tufte-information-design":"Pa4/a4X6","hara-designing-design":"Pa4/a567","norman-affordances":"Pa4/a5GF","krug-usability":"Pa4/a5S9","apple-hig":"Pa4/a62R","bloomberg-density":"Pa4/a69Q","fluid-interfaces":"Pa5/aA9V","inventing-on-principle":"Pa5/aADU","refactoring-ui":"Pa5/aAJT","linear-keyboard-ui":"Pa5/aANM","stripe-docs-checkout":"Pa5/aATD","ai-for-ui":"Pa5/aAYB","dimensional-icons":"Pa6/aCW2"}
+let paperRefsOk = 0
+for (const [slug, path] of Object.entries(paperRefPaths)) {
+  const body = await readFile(`skills/${slug}/SKILL.md`, 'utf8')
+  const url = 'https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/' + path
+  const ok = body.includes('**Paper reference:**') && body.includes(url) && body.includes('paper_open_file')
+  if (ok) paperRefsOk++
+  else check('Paper reference link: ' + slug, false, url)
+}
+check('Paper reference links exist for all 25 skills', paperRefsOk === 25, paperRefsOk + '/25')
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
 check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))

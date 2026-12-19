@@ -3,6 +3,8 @@ name: bloomberg-density
 description: Bloomberg Terminal's information-density discipline for expert tools — maximize co-visible decision data with persistent panes, compact command paths, semantic colour, and table-first hierarchy while protecting trust. Use for high-frequency trading, monitoring, operations, dispatch, or analytics consoles; not consumer flows, chart integrity (tufte-information-design), or visual polish (refactoring-ui).
 ---
 
+> **Paper reference:** [The Canon at Work — Bloomberg exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa4/a69Q) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Density With Discipline: Expert Workspaces After Bloomberg
 
 The Bloomberg Terminal shows that density can be a feature, not a failure of restraint. Its lesson is not amber-on-black nostalgia but an architecture that helps trained people see more, decide faster, and stay in context.

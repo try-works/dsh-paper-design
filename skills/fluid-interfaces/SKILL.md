@@ -4,6 +4,8 @@ description: >-
   Apple's WWDC 2018 Designing Fluid Interfaces session as practical rules for touch response, interruptible motion, spring tuning, momentum projection, and learnable gestures. Use when designing or reviewing taps, drags, flicks, sheets, or transitions, especially if a prototype feels laggy, stiff, or disconnected. Not general usability (apple-hig), creator loops (inventing-on-principle), or implementation hardening (gestures, interrupt-ui).
 ---
 
+> **Paper reference:** [The Canon at Work — Fluid Interfaces exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa5/aA9V) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Fluid Interfaces: An Extension of the Hand
 
 Apple's WWDC 2018 session treats fluidity as behaviour: software answers touch at once, accepts changed minds, and moves with momentum and mass. This skill turns its principles and numbers into decisions for designing and reviewing touch interaction and motion.

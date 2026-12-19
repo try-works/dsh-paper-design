@@ -3,6 +3,8 @@ name: refactoring-ui
 description: When a web or mobile screen feels noisy, flat, or unfinished, apply Adam Wathan and Steve Schoger's Refactoring UI as a concrete craft pass that ranks hierarchy with colour and weight, constrains palettes, and removes needless borders, labels, and competing actions. Not for expert density (bloomberg-density), tactile hardware character (teenage-engineering), or charts (tufte-information-design).
 ---
 
+> **Paper reference:** [The Canon at Work — Refactoring UI exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa5/aAJT) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Tactics Over Talent: Refactoring UI in Practice
 
 Amateur-looking interfaces are rarely short on imagination; they are stacks of unresolved defaults where everything is bold, bordered, and equally loud. This skill turns Refactoring UI into an inspect-then-fix pass for hierarchy, colour, depth, and finish.

@@ -4,6 +4,8 @@ description: >-
   An information-design discipline from Edward Tufte’s books: raise the data-ink ratio, remove chartjunk, protect graphical integrity, and use small multiples and sparklines to make evidence legible. Use when designing or reviewing charts, dashboards, tables, reports, or KPI cards where accuracy and comparison matter. Not for expressive brand visuals or art direction; pair with sbb-design-system for accessible component standards and hara-designing-design for emotional warmth.
 ---
 
+> **Paper reference:** [The Canon at Work — Tufte exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa4/a4X6) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Evidence Before Decoration: Information Design After Edward Tufte
 
 Edward Tufte’s books ask one blunt question of any chart, table, or dashboard: does this help someone see and reason about evidence? This skill turns their principles into concrete choices for analytical UI.

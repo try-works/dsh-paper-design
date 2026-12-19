@@ -3,6 +3,8 @@ name: rams-design
 description: Dieter Rams's Braun practice and ten principles, recast as a reduction-and-craft method for product UI — prune non-essentials, make structure self-explanatory, keep colour functional, and build durable tokenized families. Use on cluttered utility interfaces and when setting restrained defaults for tokens and components. Not for expressive campaigns or hero work; use rand-form-function for composition and ibm-design-guide for standards at scale.
 ---
 
+> **Paper reference:** [The Canon at Work — Rams exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa3/aBTP) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Less, but Better: Rams's Discipline of Usefulness
 
 Dieter Rams's Braun work treats a product as a tool first: form follows what it does, how clearly it explains itself, and how long it stays useful. This skill applies that ethic to screens, component libraries, and design reviews.

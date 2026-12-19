@@ -3,6 +3,8 @@ name: stripe-docs-checkout
 description: Stripe-calibre developer docs and high-trust checkout flows - task-first guides with runnable multi-stack examples and machine-readable companions, plus an opinionated payment page with deliberately narrow branding. Use for API docs, quickstarts, technical onboarding, or checkout and billing forms. Not for brand-led marketing sites or general content design.
 ---
 
+> **Paper reference:** [The Canon at Work — Stripe Docs & Checkout exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa5/aATD) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Finish the Job
 
 Stripe's docs and hosted checkout pursue one goal from opposite ends: shorten the distance between intent and completed outcome. One gets a developer to a working integration, the other a buyer through payment. Both are designed products.

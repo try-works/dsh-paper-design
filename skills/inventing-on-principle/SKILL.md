@@ -4,6 +4,8 @@ description: >-
   Bret Victor's Inventing on Principle (CUSEC 2012) as practical rules for tools that reveal every change's consequence. Use for creator tools, editors, live previews, parameter controls, time scrubbers, or an AI agent's act–render–inspect loop. Not general usability or motion guidance: use apple-hig for usability, fluid-interfaces for motion, or gestures/interrupt-ui for implementation.
 ---
 
+> **Paper reference:** [The Canon at Work — Inventing on Principle exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa5/aADU) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # Invent on Principle: Tools That Show the Consequence
 
 Bret Victor's 2012 CUSEC talk asks one blunt question of any creative tool: after a change, how long until the maker sees what happened? This skill turns that into choices for creator tools and for an AI agent's own loop.

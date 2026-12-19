@@ -3,6 +3,8 @@ name: swiss-grids
 description: A field-based layout discipline from Josef Müller-Brockmann's Grid Systems in Graphic Design for editorial pages, dashboards and design systems needing repeatable alignment. Use when choosing column counts, deriving gutters from the baseline, placing mixed media or auditing alignment. Not for micro-typography (bringhurst-typography), relationship diagrams (vignelli-wayfinding) or expressive composition that rejects a grid (hara-designing-design).
 ---
 
+> **Paper reference:** [The Canon at Work — Swiss Grids exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa2/aB44) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # The Grid Is a Tool, Not a Style: Müller-Brockmann's Swiss Grids
 
 Josef Müller-Brockmann's *Grid Systems in Graphic Design* (Verlag Niggli, 1981) turns layout into an ordering problem. This skill converts that manual into concrete decisions for screens: field counts, gutters, shared edges for type and media, and when to stop.

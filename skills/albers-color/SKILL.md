@@ -4,6 +4,8 @@ description: >-
   Josef Albers's Interaction of Color as a practical method for relational color: judge color in context, manage grounds and boundaries, and test light, dark, and translucent states separately. Use when defining or auditing color tokens, building dark mode, or fixing muddy, garish, or unstable palettes. Not for palette sourcing (wada-color) or hierarchy (visual-literacy); pair with accessibility checks.
 ---
 
+> **Paper reference:** [The Canon at Work — Albers exhibit](https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/Pa2/aBDX) — open in Paper with `paper_open_file` to see the before/after outcome this skill is meant to produce.
+
 # No Color Stands Alone: An Albers Color Pass
 
 A hex value is a recipe, not a result. Albers trains you to predict what a color does beside another; this skill turns that habit into token design and review.
