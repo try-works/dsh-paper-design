@@ -62,6 +62,8 @@ Model-invoked skills the others lean on. Reach for them directly when the **know
 
 These general UI skills pair with the plugin's Paper skills (`paper-design`, `paper-components`, `paper-component-patterns`, `paper-image-generation`, `code-to-design`, `design-to-code`). When the work lives in Paper, use `paper-design` for the tool and JSX workflow; `ui-research` can keep its research board on a Paper Scratchpad page instead of creating a repo file.
 
+For the full plugin library — Paper, anti-slop, copywriting, dimensional icons, the 24 design-canon references, and these Emil skills — load **`design-skill-index`**. It maps every skill by job and trigger; `ask-emil` stays the quick router for the Emil skill set.
+
 ## Design-canon references
 
 This plugin also bundles 24 source-based reference skills: `swiss-grids`, `bringhurst-typography`, `visual-literacy`, `albers-color`, `wada-color`, `rams-design`, `rand-form-function`, `ibm-design-guide`, `vignelli-wayfinding`, `sbb-design-system`, `hara-designing-design`, `tufte-information-design`, `kare-icons`, `norman-affordances`, `krug-usability`, `apple-hig`, `inventing-on-principle`, `fluid-interfaces`, `refactoring-ui`, `teenage-engineering`, `bloomberg-density`, `linear-keyboard-ui`, `stripe-docs-checkout`, `ai-for-ui`. Reach for one when the missing ingredient is a principle or mental model rather than a process.

@@ -167,6 +167,22 @@ for (const file of ['antislop.md', 'LICENSE', 'NOTICE.md']) {
   check('antislop-copywriting bundles ' + file, ok)
 }
 check('skills registry lists antislop-copywriting', skillsSource.includes("'antislop-copywriting'"))
+const skillIndex = await readFile('skills/design-skill-index/SKILL.md', 'utf8')
+check('design-skill-index has frontmatter name', /^---\s*\nname: design-skill-index\s*\n/.test(skillIndex))
+check('design-skill-index is model-invocable', !/^disable-model-invocation:/m.test(skillIndex.split('---')[1] ?? ''))
+const bundledBlock = skillsSource.slice(skillsSource.indexOf('const BUNDLED_SKILLS'), skillsSource.indexOf('const SKILLS_ROOT'))
+const bundledNames = [...new Set([...bundledBlock.matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]))]
+const presentBundled = []
+for (const n of bundledNames) {
+  if (n === 'design-skill-index') continue
+  if (await exists('skills/' + n + '/SKILL.md')) {
+    presentBundled.push(n)
+    check('design-skill-index lists ' + n, skillIndex.includes('`' + n + '`'))
+  }
+}
+check('design-skill-index covers every bundled skill', presentBundled.every(n => skillIndex.includes('`' + n + '`')))
+check('design-skill-index marks all user-invoked skills', ['ask-emil', 'learn-taste', 'pick-ui-library', 'prototype', 'review-animations'].every(n => skillIndex.includes('`' + n + '` *(user-invoked)*')))
+check('skills registry lists design-skill-index first', skillsSource.indexOf("'design-skill-index'") > 0 && skillsSource.indexOf("'design-skill-index'") < skillsSource.indexOf("'code-to-design'"))
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
 check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))

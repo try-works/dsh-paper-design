@@ -7,6 +7,8 @@ description: Use when designing in Paper via paper_* tools. Tool reference, JSX 
 
 Use this skill for the tool reference and workflow when working with Paper through the DSH bridge. All tools are prefixed `paper_`; Paper Desktop must be running with a file open. For component depth see the `paper-components` skill.
 
+Not sure which bundled skill applies? Load the **`design-skill-index`** first. It maps every skill by job, trigger, and reason, with quick routes and stacks.
+
 Before shipping any UI work, apply the **`no-ai-design-slop`** quality gates and run **`antislop-copywriting`** over visible interface copy; for a formal review use **`audit-ai-design-slop`** (read-only) and report evidence first.
 
 ## Guidance sources (do not duplicate)
@@ -16,6 +18,7 @@ Before shipping any UI work, apply the **`no-ai-design-slop`** quality gates and
 | System prompt injection | Standing rules every turn; the full `paper-mcp-instructions` guide for the first turns after connect/reconnect |
 | `paper_get_guide` | Load the full guide body for any topic (list below) |
 | This skill | Tool tables, JSX rules, guide index |
+| `design-skill-index` skill | Start here when choosing among the plugin’s skills: quick routes and when/why for every bundled skill |
 | `paper-components` skill | Component model, props/slots/overrides, limits |
 | `paper-component-patterns` skill | Seven recipe references: primitives, data-driven screens, variant galleries, audits, spec sheets, shaders, Quiver SVG |
 | `paper-image-generation` skill | Model catalogue, costs, URL contract, polling, results and validation for `paper-gen://` generation |
