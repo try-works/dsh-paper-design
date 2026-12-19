@@ -83,6 +83,18 @@ const BUNDLED_SKILLS: readonly string[] = [
   'ai-for-ui',
   // Batuhan Karasakal's dimensional-icon skill (MIT), bundled with its scripts and examples.
   'dimensional-icons',
+  // Additional Batuhan Karasakal interaction and interface skills (MIT), bundled with their scripts and examples.
+  'table-behaviors',
+  'hover-intent',
+  'drag-physics',
+  'toast-stack',
+  'list-motion',
+  'interaction-states',
+  'surface-morph',
+  'perceived-speed',
+  'text-motion',
+  'line-illustrations',
+  'ui-casing',
   // Meng To's anti-AI-slop core skills (MIT).
   'no-ai-design-slop',
   'audit-ai-design-slop',

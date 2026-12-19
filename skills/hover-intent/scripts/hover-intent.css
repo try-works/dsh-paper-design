@@ -1,0 +1,106 @@
+/* hover-intent.css — the looks for hover-intent.js: menu items highlighted by the runtime (never by
+   :hover, which would follow the pointer across items the safe triangle is ignoring), submenus,
+   mega menu panels and hover cards that fade and scale in from their trigger, and the one tooltip
+   that slides between triggers. Use the classes as they are, or copy the rules onto your own
+   components and keep the tokens.
+
+   The runtime only sets attributes and three CSS variables; every motion is here, on transform,
+   opacity and the tooltip's own width (it is fixed-position, so nothing around it moves). */
+
+:root {
+  --hi-ink: #1d1d1f;
+  --hi-bg: #f6f6f7;
+  --hi-surface: #fff;
+  --hi-hover: color-mix(in oklab, var(--hi-ink) 6%, transparent);   /* the highlighted item */
+  --hi-radius: 8px;                /* menus and cards; items use radius − 2 px, tooltips 6 px */
+  --hi-ease: cubic-bezier(.65, 0, .25, 1);
+  --hi-out: cubic-bezier(.2, 0, 0, 1);
+  --hi-exit: cubic-bezier(.4, 0, .2, 1);
+  --hi-spring: cubic-bezier(.2, .8, .2, 1);
+  --hi-shadow: 0 0 0 1px color-mix(in oklab, var(--hi-ink) 8%, transparent), 0 1px 2px rgb(0 0 0 / .04), 0 10px 30px -8px rgb(0 0 0 / .12);
+}
+/* a critically damped spring (surface-morph's): leaves at zero speed, settles with no overshoot */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --hi-spring: linear(0, .1137, .3192, .5145, .6691, .7814, .8587, .9102, .9437, .9651, .9785, .9869, .992, .9952, .9971, .9983, 1); }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --hi-ink: #ededef; --hi-bg: #111113; --hi-surface: #1b1b1e;
+    --hi-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 1px 2px rgb(0 0 0 / .5), 0 12px 32px -8px rgb(0 0 0 / .6); }
+}
+
+/* Menu items. data-active is the highlight the runtime moves (pointer and keyboard); aria-expanded
+   keeps the item that owns the open panel highlighted while the pointer is inside that panel. */
+.hi-item {
+  display: flex; align-items: center; gap: .6em; min-height: 32px; padding: 0 .6em;
+  border-radius: calc(var(--hi-radius) - 2px); cursor: default; outline: none;
+  transition: background-color 120ms var(--hi-out);
+}
+.hi-item:is([data-active], [aria-expanded="true"]) { background: var(--hi-hover); }
+.hi-item[aria-haspopup]::after {   /* the chevron of an item with a submenu */
+  content: ""; margin-left: auto; width: .4em; height: .4em; border: solid currentColor; border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg; opacity: .5; translate: -.15em 0;
+}
+.hi-item:focus-visible { box-shadow: inset 0 0 0 2px var(--hi-ink); }
+
+/* Panels: submenus, mega menu panels and hover cards. They stay in the layout (so the runtime can
+   measure them and the safe triangle has an edge to aim at) and are hidden until data-open. The
+   runtime sets transform-origin to the point nearest the trigger. Open 200 ms on the spring, close
+   140 ms: the exit is always quicker. */
+.hi-panel {
+  background: var(--hi-surface); border-radius: var(--hi-radius); box-shadow: var(--hi-shadow);
+  opacity: 0; scale: .96; visibility: hidden; pointer-events: none;
+  transition: opacity 140ms var(--hi-exit), scale 140ms var(--hi-exit), visibility 0s 140ms;
+}
+.hi-panel[data-open] {
+  opacity: 1; scale: 1; visibility: visible; pointer-events: auto;
+  transition: opacity 120ms var(--hi-out), scale 200ms var(--hi-spring), visibility 0s;
+}
+
+/* The tooltip: one element per group, fixed-position, placed by --hi-x / --hi-y / --hi-w. It fades and
+   scales from .98 on its trigger's side (140 ms in, 100 ms out). When it is already up, data-slide lets
+   it glide to the next trigger (200 ms) while the old label fades out and the new one fades in. */
+.hi-tip {
+  position: fixed; left: 0; top: 0; z-index: 1000; box-sizing: border-box;
+  translate: var(--hi-x, 0) var(--hi-y, 0); width: var(--hi-w, auto);
+  display: grid; justify-items: center; overflow: clip;
+  padding: 4px 8px; border-radius: 6px;
+  background: var(--hi-ink); color: var(--hi-bg);
+  font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap;
+  transform-origin: var(--hi-ox, 50%) 100%;
+  opacity: 0; scale: .98; visibility: hidden; pointer-events: none;
+  transition: opacity 100ms var(--hi-exit), scale 100ms var(--hi-exit), visibility 0s 100ms;
+}
+.hi-tip[data-side="bottom"] { transform-origin: var(--hi-ox, 50%) 0; }
+.hi-tip[data-open] {
+  opacity: 1; scale: 1; visibility: visible; pointer-events: auto;   /* hoverable, WCAG 1.4.13 */
+  transition: opacity 140ms var(--hi-out), scale 140ms var(--hi-out), visibility 0s;
+}
+.hi-tip[data-open][data-slide] {
+  transition: opacity 140ms var(--hi-out), scale 140ms var(--hi-out), visibility 0s,
+    translate 200ms var(--hi-ease), width 200ms var(--hi-ease);
+}
+.hi-tip-label { grid-area: 1 / 1; width: max-content; opacity: 0; transition: opacity 90ms var(--hi-exit); }
+.hi-tip-label[data-on] { opacity: 1; transition: opacity 140ms var(--hi-out) 60ms; }
+.hi-tip:not([data-slide]) .hi-tip-label[data-on] { transition-delay: 0s; }
+.hi-tip kbd { margin-left: .6em; font: inherit; opacity: .55; letter-spacing: .02em; }
+
+/* The debug overlay (debug: true): the safe triangle while it holds a panel open. */
+.hi-aim { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 999; pointer-events: none; overflow: visible;
+  color: var(--hi-ink); opacity: 0; transition: opacity 160ms var(--hi-out); }
+.hi-aim[data-on] { opacity: 1; }
+.hi-aim polygon { fill: color-mix(in oklab, currentColor 7%, transparent); stroke: color-mix(in oklab, currentColor 35%, transparent); stroke-width: 1; stroke-dasharray: 3 3; stroke-linejoin: round; }
+
+/* Touch screens: nothing opens on hover, so make sure nothing waits for it. Hover-revealed actions
+   are visible by default; menus open on tap (the runtime handles click). */
+@media (hover: none) {
+  .hi-reveal { opacity: 1 !important; visibility: visible !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hi-panel, .hi-panel[data-open], .hi-tip, .hi-tip[data-open] { scale: 1; }
+  .hi-tip[data-open][data-slide] { transition: opacity 140ms var(--hi-out), visibility 0s; }   /* it moves at once; the label still crossfades */
+}
+@media (forced-colors: active) {
+  .hi-item:is([data-active], [aria-expanded="true"]) { background: Highlight; color: HighlightText; }
+  .hi-tip, .hi-panel { border: 1px solid CanvasText; }
+}

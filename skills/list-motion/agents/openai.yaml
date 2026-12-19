@@ -1,0 +1,3 @@
+interface:
+  display_name: "List motion"
+  short_description: "Rows that make room, fade then close, glide on sort and keep the reader's place"

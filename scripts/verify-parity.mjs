@@ -191,6 +191,16 @@ check('standing rules forbid computer use for Paper review', guideSource.include
 const noAiBody = await readFile('skills/no-ai-design-slop/SKILL.md', 'utf8')
 const auditBody = await readFile('skills/audit-ai-design-slop/SKILL.md', 'utf8')
 check('anti-slop skills point reviews away from computer use', [noAiBody, auditBody].every(t => t.includes('Never use computer use / CUA / desktop automation to review Paper or web UI') && t.includes('headless / background browser')))
+const batuInterfaceSkills = ["table-behaviors","hover-intent","drag-physics","toast-stack","list-motion","interaction-states","surface-morph","perceived-speed","text-motion","line-illustrations","ui-casing"]
+for (const n of batuInterfaceSkills) {
+  const body = await readFile('skills/' + n + '/SKILL.md', 'utf8')
+  check(n + ' has frontmatter name', new RegExp('^---\\s*\\nname: ' + n + '\\s*\\n').test(body))
+  check(n + ' has the DSH resourceBase note', body.includes('**In dsh-paper-design:**') && body.includes('<this-skill>'))
+  check('skills registry lists ' + n, skillsSource.includes("'" + n + "'"))
+  check(n + ' bundles license, notice, metadata and scripts', (await exists('skills/' + n + '/LICENSE')) && (await exists('skills/' + n + '/NOTICE.md')) && (await exists('skills/' + n + '/agents/openai.yaml')) && (await exists('skills/' + n + '/scripts')))
+  const lic = await readFile('skills/' + n + '/LICENSE', 'utf8')
+  check(n + ' LICENSE is MIT with Batuhan Karasakal copyright', lic.includes('MIT License') && lic.includes('Batuhan Karasakal'))
+}
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
 check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))

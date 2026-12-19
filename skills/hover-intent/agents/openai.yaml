@@ -1,0 +1,3 @@
+interface:
+  display_name: "Hover intent"
+  short_description: "Menus, tooltips and hover cards that read what the pointer means: intent, the safe triangle, delay groups"
