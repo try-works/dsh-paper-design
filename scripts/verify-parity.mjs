@@ -155,6 +155,18 @@ check('audit-ai-design-slop links the shared article', auditSlop.includes('../no
 const slopLicense = await readFile('skills/no-ai-design-slop/LICENSE', 'utf8')
 check('anti-slop LICENSE is MIT with Meng To copyright', slopLicense.includes('MIT License') && slopLicense.includes('Meng To') && (await readFile('skills/audit-ai-design-slop/LICENSE', 'utf8')).includes('Meng To'))
 check('skills registry lists both anti-slop core skills', skillsSource.includes("'no-ai-design-slop'") && skillsSource.includes("'audit-ai-design-slop'"))
+const copySlop = await readFile('skills/antislop-copywriting/SKILL.md', 'utf8')
+check('antislop-copywriting has frontmatter name', /^---\s*\nname: antislop-copywriting\s*\n/.test(copySlop))
+check('antislop-copywriting has the DSH Paper note', copySlop.includes('**In dsh-paper-design:**') && copySlop.includes('<this-skill>/antislop.md'))
+const copyCore = await readFile('skills/antislop-copywriting/antislop.md', 'utf8')
+check('antislop-copywriting bundles the required core rules', copyCore.includes('# antislop') && copyCore.includes('## Part 2: Mandatory Rules') && copyCore.includes('Delivery Gate') && copyCore.includes('skip the First-Run Install Wizard'))
+const copyLicense = await readFile('skills/antislop-copywriting/LICENSE', 'utf8')
+check('antislop-copywriting LICENSE is MIT with Miqdad Badjuber copyright', copyLicense.includes('MIT License') && copyLicense.includes('Miqdad Badjuber'))
+for (const file of ['antislop.md', 'LICENSE', 'NOTICE.md']) {
+  const ok = await access('skills/antislop-copywriting/' + file).then(() => true, () => false)
+  check('antislop-copywriting bundles ' + file, ok)
+}
+check('skills registry lists antislop-copywriting', skillsSource.includes("'antislop-copywriting'"))
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
 check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))

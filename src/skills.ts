@@ -84,6 +84,8 @@ const BUNDLED_SKILLS: readonly string[] = [
   // Meng To's anti-AI-slop core skills (MIT).
   'no-ai-design-slop',
   'audit-ai-design-slop',
+  // Miqdad Badjuber's anti-slop copywriting skill (MIT), bundled with its required core rules.
+  'antislop-copywriting',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */

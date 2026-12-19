@@ -7,7 +7,7 @@ description: Use when designing in Paper via paper_* tools. Tool reference, JSX 
 
 Use this skill for the tool reference and workflow when working with Paper through the DSH bridge. All tools are prefixed `paper_`; Paper Desktop must be running with a file open. For component depth see the `paper-components` skill.
 
-Before shipping any UI work, apply the **`no-ai-design-slop`** quality gates; for a formal review use **`audit-ai-design-slop`** (read-only) and report evidence first.
+Before shipping any UI work, apply the **`no-ai-design-slop`** quality gates and run **`antislop-copywriting`** over visible interface copy; for a formal review use **`audit-ai-design-slop`** (read-only) and report evidence first.
 
 ## Guidance sources (do not duplicate)
 
@@ -22,6 +22,7 @@ Before shipping any UI work, apply the **`no-ai-design-slop`** quality gates; fo
 | `ui-research` skill | Before building a UI pattern: research 4–6 references into one recommendation (can write the board to Paper's Scratchpad) |
 | `no-ai-design-slop` skill | Core passive quality gate: catch generic defaults, incoherent choices, and UI defects while building or reviewing any design |
 | `audit-ai-design-slop` skill | Core read-only audit: evidence-backed, removal-first findings on a rendered screen or Paper artboard |
+| `antislop-copywriting` skill | Core copy pass: headlines, labels, CTAs, errors, empty states, tone and value props; read with its bundled `antislop.md` core rules |
 
 ## Guide topics — paper_get_guide({ topic })
 
