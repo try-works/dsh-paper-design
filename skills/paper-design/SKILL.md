@@ -9,6 +9,8 @@ Use this skill for the tool reference and workflow when working with Paper throu
 
 Not sure which bundled skill applies? Load the **`design-skill-index`** first. It maps every skill by job, trigger, and reason, with quick routes and stacks.
 
+> **Review rule — do not use computer use on Paper designs.** Never use computer use / CUA / desktop automation to click, type, or capture windows for reviewing Paper work: it steals the user’s attention and control of their desktop. Use the Paper MCP instead — `paper_get_screenshot` for rendered views, plus `paper_get_jsx`, `paper_get_computed_styles`, `paper_get_basic_info`, `get_node_info`, and programmatic pixel checks. For web UI, use a headless browser or background browser automation, not foreground GUI. Only use the foreground GUI when the user explicitly asks, and warn that it will take focus first.
+
 Before shipping any UI work, apply the **`no-ai-design-slop`** quality gates and run **`antislop-copywriting`** over visible interface copy; for a formal review use **`audit-ai-design-slop`** (read-only) and report evidence first.
 
 ## Guidance sources (do not duplicate)

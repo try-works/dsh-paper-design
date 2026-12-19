@@ -3,7 +3,7 @@ name: no-ai-design-slop
 description: Prevent and remove generic AI-generated design defaults, incoherent visual choices, and established UI defects while creating, revising, or reviewing websites, apps, screenshots, mockups, and design code. Use as a passive quality gate during UI work or for an explicit anti-slop cleanup; preserve the chosen art direction instead of forcing a neutral redesign.
 ---
 
-> **In dsh-paper-design:** Paper designs count as design artifacts too. Gather evidence from the Paper file with `paper_get_basic_info`, `paper_get_jsx`, `paper_get_computed_styles`, and `paper_get_screenshot`; cite the artboard or layer you inspected. For code and browser UI, use the project’s ordinary rendered evidence.
+> **In dsh-paper-design:** Paper designs count as design artifacts too. Gather evidence from the Paper file with `paper_get_basic_info`, `paper_get_jsx`, `paper_get_computed_styles`, and `paper_get_screenshot`; cite the artboard or layer you inspected. **Never use computer use / CUA / desktop automation to review Paper or web UI**; use these Paper MCP tools or a headless / background browser instead. For code and browser UI, use the project’s ordinary rendered evidence.
 
 # No Design Slops
 

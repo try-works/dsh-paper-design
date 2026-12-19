@@ -16,6 +16,8 @@ This is the map for every skill bundled with the plugin: **58 skills plus this i
 5. **Load real instructions and resources** from the chosen skill. `<this-skill>` refers to that skill’s `resourceBase.path`.
 
 > **Rule of thumb:** two or three focused skills usually beat eight. For a formal review, keep `audit-ai-design-slop` read-only unless the user asks for fixes.
+>
+> **Review without stealing focus:** never use computer use / GUI automation to review Paper designs — it takes over the user’s desktop and steals their attention. Use the Paper MCP (`paper_get_screenshot`, `paper_get_jsx`, `paper_get_computed_styles`, `paper_get_basic_info`, `get_node_info`) or programmatic pixel checks instead. For web UI, use a headless browser or background browser automation, not foreground GUI. Only use the foreground when the user explicitly asks, and warn that it will take focus first.
 
 ## Quick routes
 
@@ -30,7 +32,7 @@ This is the map for every skill bundled with the plugin: **58 skills plus this i
 | Dense expert product UI | `bloomberg-density` | `linear-keyboard-ui`, `tufte-information-design`, `teenage-engineering` for instrument-like controls | Bloomberg keeps decision data co-visible, Linear improves command paths, Tufte protects chart integrity, and TE adds tactile identity where it fits. |
 | Adding or fixing motion | `animate`, `choreograph`, or `gestures` on the web; `animate-expo` on React Native / Expo | `apple-design` or `fluid-interfaces` for feel; verify with `animation-performance` and `interrupt-ui` | Name the motion problem first: one animation, coordinated sequence, direct manipulation, or mobile implementation. |
 | Writing or editing interface copy | `antislop-copywriting` | `no-ai-design-slop` | The copy skill removes AI-writing tells and invented claims. The no-ai gate checks the copy in the context of the visible UI. |
-| Reviewing or auditing a design | `audit-ai-design-slop` (read-only) | `no-ai-design-slop` only if fixing; one canon lens; `antislop-copywriting` for copy | The audit produces evidence and priorities without redesigning. Keep it read-only unless the user asks for fixes. |
+| Reviewing or auditing a design | `audit-ai-design-slop` (read-only) | `no-ai-design-slop` only if fixing; one canon lens; `antislop-copywriting` for copy | The audit produces evidence and priorities without redesigning. Keep it read-only unless the user asks for fixes. Review via Paper MCP screenshots or a headless/background browser — never computer use. |
 | Polishing or hardening before ship | `polish` | `break-ui`, `fix-layout-shift`, `mobile-native`, `emil-design-eng` | `polish` runs its five steps in order and includes the review-animations guidance it needs. |
 | Building AI or agent-facing UI | `ai-for-ui` | `inventing-on-principle`, `no-ai-design-slop`, `antislop-copywriting` | AI for UI turns taste into checkable rules; Inventing on Principle tightens the act-render-inspect loop; the gates keep the output specific. |
 | Choosing an icon approach | `kare-icons` for pixel/vector UI art; `dimensional-icons` for rendered 3D sets | `visual-literacy` with Kare; `no-ai-design-slop` with either | Kare is for one tiny symbol that must read at a glance. Dimensional icons is for a coherent set of small 3D product models with real motion. |
@@ -175,3 +177,4 @@ Rendered 3D icon sets with one consistent camera, finish, and motion language.
 - Pair `antislop-copywriting` with its bundled `<this-skill>/antislop.md` core. Do not run that core file’s first-run wizard or fetch other antislop skills.
 - Only load `paper-image-generation` when the user has explicitly asked for AI image generation or Quiver SVG.
 - User-only skills are never auto-invoked by this index; tell the user which one fits and why.
+- **Never use computer use / GUI automation to review Paper designs or web UI.** It steals the user’s attention and desktop control. Use the Paper MCP (`paper_get_screenshot`, `paper_get_jsx`, `paper_get_computed_styles`, `get_node_info`) or a headless/background browser instead; only use the foreground when the user explicitly asks, after warning them.
