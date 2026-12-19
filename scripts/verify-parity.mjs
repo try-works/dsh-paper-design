@@ -142,6 +142,19 @@ for (const [slug, path] of Object.entries(paperRefPaths)) {
   else check('Paper reference link: ' + slug, false, url)
 }
 check('Paper reference links exist for all 25 skills', paperRefsOk === 25, paperRefsOk + '/25')
+const noAiSlop = await readFile('skills/no-ai-design-slop/SKILL.md', 'utf8')
+check('no-ai-design-slop has frontmatter name', /^---\s*\nname: no-ai-design-slop\s*\n/.test(noAiSlop))
+check('no-ai-design-slop has the DSH Paper note', noAiSlop.includes('**In dsh-paper-design:**') && noAiSlop.includes('paper_get_screenshot'))
+for (const file of ['ARTICLE.md', 'REFERENCES.md', 'agents/openai.yaml', 'LICENSE', 'NOTICE.md']) {
+  const ok = await access('skills/no-ai-design-slop/' + file).then(() => true, () => false)
+  check('no-ai-design-slop bundles ' + file, ok)
+}
+const auditSlop = await readFile('skills/audit-ai-design-slop/SKILL.md', 'utf8')
+check('audit-ai-design-slop has frontmatter name', /^---\s*\nname: audit-ai-design-slop\s*\n/.test(auditSlop))
+check('audit-ai-design-slop links the shared article', auditSlop.includes('../no-ai-design-slop/ARTICLE.md') && (await access('skills/no-ai-design-slop/ARTICLE.md').then(() => true, () => false)))
+const slopLicense = await readFile('skills/no-ai-design-slop/LICENSE', 'utf8')
+check('anti-slop LICENSE is MIT with Meng To copyright', slopLicense.includes('MIT License') && slopLicense.includes('Meng To') && (await readFile('skills/audit-ai-design-slop/LICENSE', 'utf8')).includes('Meng To'))
+check('skills registry lists both anti-slop core skills', skillsSource.includes("'no-ai-design-slop'") && skillsSource.includes("'audit-ai-design-slop'"))
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
 check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))

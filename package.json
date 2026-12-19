@@ -1,7 +1,7 @@
 {
   "name": "@try-works/dsh-paper-design",
   "description": "Paper Design MCP bridge as a DeepSeek Harness bundle: paper_* tools, image screenshot support, design skills, OAuth auth, and Cursor-parity design guidance.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -45,7 +45,10 @@
     "design-canon",
     "3d-icons",
     "icons",
-    "image-generation"
+    "image-generation",
+    "anti-slop",
+    "design-quality",
+    "design-audit"
   ],
   "homepage": "https://github.com/try-works/dsh-paper-design#readme",
   "repository": {

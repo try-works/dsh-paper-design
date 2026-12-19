@@ -7,6 +7,8 @@ description: Use when designing in Paper via paper_* tools. Tool reference, JSX 
 
 Use this skill for the tool reference and workflow when working with Paper through the DSH bridge. All tools are prefixed `paper_`; Paper Desktop must be running with a file open. For component depth see the `paper-components` skill.
 
+Before shipping any UI work, apply the **`no-ai-design-slop`** quality gates; for a formal review use **`audit-ai-design-slop`** (read-only) and report evidence first.
+
 ## Guidance sources (do not duplicate)
 
 | Source | Role |
@@ -18,6 +20,8 @@ Use this skill for the tool reference and workflow when working with Paper throu
 | `paper-component-patterns` skill | Seven recipe references: primitives, data-driven screens, variant galleries, audits, spec sheets, shaders, Quiver SVG |
 | `paper-image-generation` skill | Model catalogue, costs, URL contract, polling, results and validation for `paper-gen://` generation |
 | `ui-research` skill | Before building a UI pattern: research 4–6 references into one recommendation (can write the board to Paper's Scratchpad) |
+| `no-ai-design-slop` skill | Core passive quality gate: catch generic defaults, incoherent choices, and UI defects while building or reviewing any design |
+| `audit-ai-design-slop` skill | Core read-only audit: evidence-backed, removal-first findings on a rendered screen or Paper artboard |
 
 ## Guide topics — paper_get_guide({ topic })
 

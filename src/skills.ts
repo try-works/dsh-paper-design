@@ -81,6 +81,9 @@ const BUNDLED_SKILLS: readonly string[] = [
   'ai-for-ui',
   // Batuhan Karasakal's dimensional-icon skill (MIT), bundled with its scripts and examples.
   'dimensional-icons',
+  // Meng To's anti-AI-slop core skills (MIT).
+  'no-ai-design-slop',
+  'audit-ai-design-slop',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */
