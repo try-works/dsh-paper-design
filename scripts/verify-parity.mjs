@@ -106,6 +106,18 @@ check('polish applies fixes between steps', polish.includes('Apply each step\'s 
 check('polish accesses user-only review-animations by reading its bundled files', polish.includes('../review-animations/SKILL.md') && polish.includes('../review-animations/STANDARDS.md') && polish.includes('resourceBase.path'))
 check('polish credits its workflow source', polish.includes('aiforui.dev/polish') && polish.includes('Emil Kowalski'))
 check('skills registry includes polish', skillsSource.includes("'polish'"))
+
+// 24 design-canon reference skills synthesized from research briefs.
+const referenceSkills = ["swiss-grids","bringhurst-typography","visual-literacy","albers-color","wada-color","rams-design","rand-form-function","ibm-design-guide","vignelli-wayfinding","sbb-design-system","hara-designing-design","tufte-information-design","kare-icons","norman-affordances","krug-usability","apple-hig","inventing-on-principle","fluid-interfaces","refactoring-ui","teenage-engineering","bloomberg-density","linear-keyboard-ui","stripe-docs-checkout","ai-for-ui"]
+for (const name of referenceSkills) {
+  const body = await readFile(`skills/${name}/SKILL.md`, 'utf8')
+  check('design reference frontmatter: ' + name, new RegExp('^---\\s*\\nname: ' + name + '\\s*\\n').test(body))
+  check('design reference sources: ' + name, body.includes('## Source and further reading') && /https?:\/\//.test(body))
+  const notice = await readFile(`skills/${name}/NOTICE.md`, 'utf8')
+  check('design reference provenance: ' + name, notice.includes('dsh-paper-design') && notice.includes('Original synthesis'))
+}
+check('skills registry lists all design reference skills', referenceSkills.every(n => skillsSource.includes(`'${n}'`)))
+check('skills registry supports folded YAML descriptions', skillsSource.includes('block scalar') && skillsSource.includes('replace(/\\s+/g'))
 const askEmil = await readFile('skills/ask-emil/SKILL.md', 'utf8')
 check('ask-emil connects to the Paper skills', askEmil.includes('Paper builds') && askEmil.includes('paper-design') && askEmil.includes('Paper Scratchpad'))
 check('ask-emil routes to the polish workflow', askEmil.includes('`/polish`') && askEmil.includes('Polish your product'))

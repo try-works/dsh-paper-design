@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on IBM's Graphic Design Guide (1969–1987), its 2018 Editions Empire facsimile, and IBM's current Design Language. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

@@ -54,6 +54,31 @@ const BUNDLED_SKILLS: readonly string[] = [
   'write-swift',
   // Plugin-authored workflow orchestrating the five skills above.
   'polish',
+  // Design-canon reference skills synthesized from source research.
+  'swiss-grids',
+  'bringhurst-typography',
+  'visual-literacy',
+  'albers-color',
+  'wada-color',
+  'rams-design',
+  'rand-form-function',
+  'ibm-design-guide',
+  'vignelli-wayfinding',
+  'sbb-design-system',
+  'hara-designing-design',
+  'tufte-information-design',
+  'kare-icons',
+  'norman-affordances',
+  'krug-usability',
+  'apple-hig',
+  'inventing-on-principle',
+  'fluid-interfaces',
+  'refactoring-ui',
+  'teenage-engineering',
+  'bloomberg-density',
+  'linear-keyboard-ui',
+  'stripe-docs-checkout',
+  'ai-for-ui',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */
@@ -69,7 +94,26 @@ function parseSkillFrontmatter(name: string, content: string): { description: st
   const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content)
   if (match === null) throw new Error(`skill ${name}: missing YAML frontmatter`)
   const frontmatter = match[1]
-  const description = /^description:\s*(.+)$/m.exec(frontmatter)?.[1]?.trim()
+  const lines = frontmatter.split(/\r?\n/)
+  let description: string | undefined
+  for (let i = 0; i < lines.length; i++) {
+    const field = /^description:\s*(.*)$/.exec(lines[i])
+    if (field === null) continue
+    const inline = field[1].trim()
+    if (inline.length > 0 && !/^[>|][+-]?$/.test(inline)) {
+      description = inline.replace(/^(['"])(.*)\1$/, '$2').trim()
+    } else {
+      // YAML block scalar (folded ">" or literal "|"): collect the indented body.
+      const parts: string[] = []
+      for (let j = i + 1; j < lines.length; j++) {
+        if (/^[ \t]/.test(lines[j])) parts.push(lines[j].trim())
+        else if (lines[j].trim() === '') parts.push('')
+        else break
+      }
+      description = parts.join(' ').replace(/\s+/g, ' ').trim()
+    }
+    break
+  }
   if (description === undefined || description.length === 0) {
     throw new Error(`skill ${name}: missing frontmatter description`)
   }

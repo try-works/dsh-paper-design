@@ -5,4 +5,4 @@ Copyright (c) 2026 Emil Kowalski — MIT License (see LICENSE in this directory)
 
 Changes for dsh-paper-design: added an "In this plugin: Paper builds" section connecting this
 router to the plugin's Paper skills and the ui-research Scratchpad workflow, and added the
-polish workflow to its routing.
+polish workflow and the 24 design-canon reference skills to its routing.

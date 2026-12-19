@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Emil Kowalski's AI for UI public course page, public skills index, 'Agents with Taste' essay, and open-source skills repository. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

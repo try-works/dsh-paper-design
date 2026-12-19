@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Bloomberg Terminal interface design and information-density practices (Bloomberg Company Stories, IEEE Spectrum, UX Magazine, and Wikipedia). Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

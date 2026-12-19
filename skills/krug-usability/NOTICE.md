@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Steve Krug's Don't Make Me Think and related 4th-edition sample materials and reader notes. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

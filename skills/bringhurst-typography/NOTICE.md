@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Robert Bringhurst's The Elements of Typographic Style and Richard Rutter's web adaptation. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

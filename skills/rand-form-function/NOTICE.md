@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Paul Rand's writings and interviews about form, function, and content, as published on the official Paul Rand website. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

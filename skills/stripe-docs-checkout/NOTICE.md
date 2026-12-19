@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Stripe's public documentation for Stripe Docs and Stripe Checkout. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

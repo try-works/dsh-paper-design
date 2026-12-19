@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Dieter Rams's Braun work and his ten principles for good design as documented by Vitsœ and the Design Museum. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

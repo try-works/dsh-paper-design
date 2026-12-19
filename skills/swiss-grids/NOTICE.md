@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Josef Müller-Brockmann's Grid Systems in Graphic Design and the Swiss Style. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.

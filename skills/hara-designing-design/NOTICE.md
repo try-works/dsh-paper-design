@@ -1,0 +1,1 @@
+Original synthesis written for dsh-paper-design from research on Kenya Hara’s Designing Design (Lars Müller Publishers) and related publisher materials for White and Ex-formation. Sourced links are in SKILL.md. Not affiliated with or endorsed by the original author, publisher, or company. No copyrighted text is reproduced.
