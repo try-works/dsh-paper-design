@@ -20,7 +20,8 @@ export interface SkillRegistryTarget {
   register(skill: SkillRegistration): () => void
 }
 
-const BUNDLED_SKILLS: readonly string[] = [
+/** Names of every skill this bundle registers, in catalog order (first is the routing index). */
+export const BUNDLED_SKILLS: readonly string[] = [
   // Plugin-wide routing index (model-invocable). Keep first so the catalog leads with it.
   'design-skill-index',
   // Paper-specific skills in this plugin.

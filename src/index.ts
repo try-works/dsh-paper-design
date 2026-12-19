@@ -32,6 +32,7 @@ import {
   extractGuideText,
 } from './guide.ts'
 import { applySkills } from './skills.ts'
+import { installSkillAwareness } from './skill-awareness.ts'
 
 /**
  * This bridge is its own context producer, and the harness has no shared
@@ -415,6 +416,11 @@ async function connectBridge(
  */
 export function apply(ctx: Context, config: BridgeConfig = {}) {
   ctx.effect(async function* () {
+    // Every-turn skill-awareness reminder. Registered up front (before any
+    // Paper connection attempt) with global scope, so every agent and session
+    // gets it even while Paper Desktop is closed, and it is independent of the
+    // early-turn guide budget and /paper-reconnect.
+    const skillAwarenessDisposer = installSkillAwareness(ctx)
     const endpoint = config.endpoint ?? MCP_URL
     const retryMs = config.retryMs ?? DEFAULT_RETRY_MS
     const client = new PaperMcpClient(endpoint)
@@ -678,6 +684,7 @@ ${url}`,
       authLogoutDisposer()
       sectionDisposer()
       sessionObserver()
+      skillAwarenessDisposer()
       state.auth.dispose()
     }
   })
