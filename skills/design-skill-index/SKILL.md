@@ -5,7 +5,7 @@ description: Start here to find and choose among all skills bundled with dsh-pap
 
 # dsh-paper-design — Skill Index
 
-This is the map for every skill bundled with the plugin: **69 skills plus this index** (70 total at the time of writing). Use it to choose what to load, then **read the chosen skill’s `SKILL.md`** before acting. The summaries here are orientation only.
+This is the map for every skill bundled with the plugin: **71 skills plus this index** (72 total at the time of writing). Use it to choose what to load, then **read the chosen skill’s `SKILL.md`** before acting. The summaries here are orientation only.
 
 ## How to choose
 
@@ -19,7 +19,7 @@ This is the map for every skill bundled with the plugin: **69 skills plus this i
 >
 > **Review without stealing focus:** never use computer use / GUI automation to review Paper designs — it takes over the user’s desktop and steals their attention. Use the Paper MCP (`paper_get_screenshot`, `paper_get_jsx`, `paper_get_computed_styles`, `paper_get_basic_info`, `get_node_info`) or programmatic pixel checks instead. For web UI, use a headless browser or background browser automation, not foreground GUI. Only use the foreground when the user explicitly asks, and warn that it will take focus first.
 
-> **Paper references:** the canon, appendix, and behavior skills open with a **Paper reference** link to their before/after exhibit in *The Canon at Work* (Paper file `01MA60STA2C4S5GWVG9T4MCFCS`, 7 sections). Open it with `paper_open_file` when you need to see the intended outcome, not just read the rule.
+> **Paper references:** the canon, appendix, behavior skills, Transitions.dev, and Make Interfaces Feel Better open with a **Paper reference** link to their before/after exhibit in *The Canon at Work* (Paper file `01MA60STA2C4S5GWVG9T4MCFCS`, 7 sections). Open it with `paper_open_file` when you need to see the intended outcome, not just read the rule.
 
 ## Quick routes
 
@@ -32,12 +32,12 @@ This is the map for every skill bundled with the plugin: **69 skills plus this i
 | Tightening layout and type hierarchy | `swiss-grids` or `bringhurst-typography` | `refactoring-ui`, `visual-literacy`, `no-ai-design-slop` | Grids fix alignment, Bringhurst fixes reading, and Refactoring UI fixes noise and competing emphasis. |
 | Choosing or auditing color | `albers-color` or `wada-color` | `sbb-design-system` for themeable semantic roles; `albers-color` to validate any palette | Wada supplies a starting combination; Albers tests each color against its ground and mode. |
 | Dense expert product UI | `bloomberg-density` | `linear-keyboard-ui`, `tufte-information-design`, `teenage-engineering` for instrument-like controls | Bloomberg keeps decision data co-visible, Linear improves command paths, Tufte protects chart integrity, and TE adds tactile identity where it fits. |
-| Adding or fixing motion | `animate`, `choreograph`, or `gestures` on the web; `animate-expo` on React Native / Expo | `apple-design` or `fluid-interfaces` for feel; verify with `animation-performance` and `interrupt-ui` | Name the motion problem first: one animation, coordinated sequence, direct manipulation, or mobile implementation. |
+| Adding or fixing motion | `animate`, `choreograph`, or `gestures` on the web; `animate-expo` on React Native / Expo; `transitions-dev` for a named, ready-made CSS transition | `apple-design` or `fluid-interfaces` for feel; verify with `animation-performance` and `interrupt-ui` | Name the motion problem first: one animation, coordinated sequence, direct manipulation, mobile implementation, or a standard UI moment (menus/dropdowns, modals, toasts, lists, buttons, tabs) that `transitions-dev` already ships as tuned `t-*` CSS. |
 | Building interactive UI behavior in code | `interaction-states` plus the matching runtime below | `table-behaviors`, `hover-intent`, `drag-physics`, `toast-stack`, `list-motion`, `surface-morph`, `perceived-speed`, or `text-motion` | Each behavior skill ships a zero-dependency runtime and checker for one exact interaction. Start with the matching behavior, then use `interaction-states` for the control-level feedback. |
 | Drawing spot illustrations for cards or empty states | `line-illustrations` | `visual-literacy` or `rand-form-function` for art direction | Linear-style monochrome isometric line art from bounded JSON geometry to clean light/dark SVG. For rendered 3D sets use `dimensional-icons`; for tiny UI symbols use `kare-icons`. |
 | Writing or editing interface copy | `antislop-copywriting` | `ui-casing` for letter-case consistency; `no-ai-design-slop` | The copy skill removes AI-writing tells and invented claims; `ui-casing` keeps buttons, titles, tabs, and labels in one found-and-written casing convention. The no-ai gate checks the copy in visible context. |
 | Reviewing or auditing a design | `audit-ai-design-slop` (read-only) | `no-ai-design-slop` only if fixing; one canon lens; `antislop-copywriting` for copy | The audit produces evidence and priorities without redesigning. Keep it read-only unless the user asks for fixes. Review via Paper MCP screenshots or a headless/background browser — never computer use. |
-| Polishing or hardening before ship | `polish` | `break-ui`, `fix-layout-shift`, `mobile-native`, `emil-design-eng` | `polish` runs its five steps in order and includes the review-animations guidance it needs. |
+| Polishing or hardening before ship | `polish` | `break-ui`, `fix-layout-shift`, `mobile-native`, `emil-design-eng`; `make-interfaces-feel-better` for a detail-focused review or polish pass | `polish` runs its five steps in order and includes the review-animations guidance it needs. Use `make-interfaces-feel-better` when the interface feels off at the detail level: it makes the smallest change per symptom or runs an evidence-backed quick/full review across interactions, feedback, animations, surfaces, typography, icons, and performance. |
 | Building AI or agent-facing UI | `ai-for-ui` | `inventing-on-principle`, `no-ai-design-slop`, `antislop-copywriting` | AI for UI turns taste into checkable rules; Inventing on Principle tightens the act-render-inspect loop; the gates keep the output specific. |
 | Choosing an icon approach | `kare-icons` for pixel/vector UI art; `dimensional-icons` for rendered 3D sets | `visual-literacy` with Kare; `no-ai-design-slop` with either | Kare is for one tiny symbol that must read at a glance. Dimensional icons is for a coherent set of small 3D product models with real motion. |
 
@@ -81,13 +81,14 @@ Use these when the missing ingredient is evidence, a decision, or a stress test 
 | `learn-taste` *(user-invoked)* | At the end of a session where design corrections were made, to prevent repeats. | Turns each correction and its why into a durable rule in DESIGN.md, a project skill, or a lint check. Not model-invocable. | Any prior design or motion skill; run before clearing the session. |
 | `break-ui` | Before calling a UI done, or when the user asks to stress-test it with worst-case data. | Feeds long names, empty lists, huge counts, emoji, and non-Latin text behind a Demo data / Worst case toggle, then reports breakages with fixes. | `polish`, `emil-design-eng`, `mobile-native`. |
 
-### UI craft, components, and polish (7 skills)
+### UI craft, components, and polish (8 skills)
 
 Craft skills for shipped interfaces. Load one primary craft skill, not all of them; `polish` sequences the finishing passes when the user asks for a full hardening.
 
 | Skill | Use it when | Why / what it gives you | Pair with |
 |---|---|---|---|
 | `emil-design-eng` | Polishing a UI component or interactions: press and hover states, popover origin, tooltip timing, transitions versus keyframes, clip-path, drag details. | The fallback high-craft lens for when no narrower skill fits; treats invisible details as the product experience. | `polish`, `no-ai-design-slop`, `antislop-copywriting`. |
+| `make-interfaces-feel-better` | An interface feels off, jumps between states, looks uneven, or responds awkwardly; you want a quick or full UI polish pass over interactions, feedback, animations, surfaces, typography, icons, and performance. | Jakub Krehel's official MIT skill: 8 core principles, symptom-based references for each category, smallest-change fixes verified at real speed, and an evidence-backed review format with `quick` (primary path, up to 5 high/medium findings) and default `full` (requested scope, up to 15 findings) modes. | `polish`, `emil-design-eng`, `interaction-states`, `no-ai-design-slop`. |
 | `apple-design` | Building or reviewing gesture-driven UI, springs, drag/swipe/sheets, momentum, translucency and depth, optical typography, or reduced-motion behavior. | Current Apple craft principles translated for the web, covering feedback, spatial consistency, and restraint. | `gestures`, `fluid-interfaces`, `polish`. |
 | `polish` | The user asks to polish a whole app or screen, or harden it before shipping. | Runs the sequence break-ui → fix-layout-shift → mobile-native → review-animations → emil-design-eng, applying each step fixes before the next. | `no-ai-design-slop`, `antislop-copywriting`. |
 | `mobile-native` | A web app feels like a website rather than an installed app on a phone. | Fixes sticky hover, tap highlight flashes, 100vh, inputs that zoom, laggy taps, pull-to-refresh, safe areas, long-press selection, and mismatched status bars; test on real hardware. | `polish`, `break-ui`. |
@@ -112,7 +113,7 @@ Runtime-plus-checker skills for production UI. Reach for one when the task is a 
 | `text-motion` | Changing text: odometer counters, price and stat updates, hero word swaps, streamed AI replies, and IDs that decode. | Runtime and checker: only changed digits roll with tabular figures, direction cues, no width jitter or backwards reflow, and word-by-word streaming reveal. | `animate`, `antislop-copywriting`; use `ui-casing` for case consistency. |
 | `line-illustrations` | Small Linear-style monochrome isometric spot illustrations for cards, empty states, catalog tiles, and onboarding steps. | Bounded JSON path geometry and a renderer that produces clean light/dark SVG: one recognizable object per item, 2:1 isometric view, fine strokes, 8-unit radii, optional self-drawing. | `visual-literacy` or `rand-form-function` for art direction; `dimensional-icons` for rendered 3D sets; `kare-icons` for tiny UI symbols. |
 | `ui-casing` | Writing, editing, or reviewing user-facing strings: buttons, CTAs, page titles, tabs, menu items, labels, placeholders, badges, toasts. | Finds and writes the project’s casing convention, then scans and fixes strings that break it (Sentence case, Title Case, UPPERCASE, lowercase) and keeps future changes aligned. | `antislop-copywriting`; `paper-design` when editing Paper text. |
-### Motion (11 skills)
+### Motion (12 skills)
 
 Name the motion problem first: one animation, coordinated sequence, direct manipulation, missing motion, too much motion, or motion quality.
 
@@ -129,6 +130,7 @@ Name the motion problem first: one animation, coordinated sequence, direct manip
 | `interrupt-ui` | Animations jump or restart when triggered quickly, a dialog/menu/drawer cannot close while opening, or clicks are ignored until motion finishes. | Interrupts every animation halfway, finds discontinuities and blockers, and makes interaction states stable and responsive. | `animate`, `emil-design-eng`. |
 | `remove-animations` | The app feels slow or over-animated, or the user wants motion toned down. Edits by subtraction only. | Finds motion on keyboard actions, high-frequency surfaces, functional data, and decoration, then removes it and cleans up. | `animation-performance`, `polish`. |
 | `review-animations` *(user-invoked)* | The user wants a strict review of animation/motion code or a motion diff against a high craft bar. | A default-to-flagging senior motion review where approval is earned. Not model-invocable; `polish` already embeds the review it needs. | `improve-animations`, `animation-performance`. |
+| `transitions-dev` | Implementing or choosing a standard UI transition in CSS: menus and dropdowns, modals, toasts, lists, buttons, tabs, tooltips, skeletons, and other common interface moments. | 51 named `t-*` transitions with semantic motion tokens (`--duration-*`, `--ease-*`, …), `prefers-reduced-motion` guards, and the `transitions reveal` / `review` / `apply` / `refine` commands. Bundled under the Transitions.dev License (not MIT). | `choreograph` or `animate` for bespoke multi-element sequences; `no-ai-design-slop` or `interaction-states` as relevant. |
 
 ### Design canon — Form and Perception (6 skills)
 

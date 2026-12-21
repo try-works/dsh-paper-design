@@ -101,6 +101,10 @@ export const BUNDLED_SKILLS: readonly string[] = [
   'audit-ai-design-slop',
   // Miqdad Badjuber's anti-slop copywriting skill (MIT), bundled with its required core rules.
   'antislop-copywriting',
+  // Jakub Antalik's Transitions.dev skill for ready-made CSS transitions — Transitions.dev License (not MIT), bundled verbatim with LICENSE.txt and NOTICE.md; may not be repackaged as a competing transitions library, motion pack, or animation kit.
+  'transitions-dev',
+  // Jakub Krehel's official Make Interfaces Feel Better skill for interface-polish details (MIT), bundled verbatim with its references, LICENSE and NOTICE.md.
+  'make-interfaces-feel-better',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */

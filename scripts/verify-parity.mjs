@@ -1,6 +1,6 @@
 // Parity verification against the Cursor Paper plugin skills + pi reference.
 // Usage: node scripts/verify-parity.mjs
-import { readFile, access } from 'node:fs/promises'
+import { readFile, access, readdir } from 'node:fs/promises'
 
 const CURSOR_BASE = 'C:/Users/erikb/.cursor/plugins/cache/cursor-public/paper-desktop/c6a6f668d2d1d9660f60803e5922a6aca4ccc3fd'
 
@@ -131,17 +131,64 @@ check('dimensional-icons LICENSE is MIT with Batuhan Karasakal copyright', dimen
 check('dimensional-icons NOTICE records source and changes', dimensionalNotice.includes('batuhankarasakal/Skills') && dimensionalNotice.includes('Changes for dsh-paper-design'))
 check('skills registry lists dimensional-icons', skillsSource.includes("'dimensional-icons'"))
 
-// Paper reference links: 36 exhibits (24 canon + Dimensional Icons appendix + 11 behavior skills).
-const paperRefPaths = {"swiss-grids":"Pa2/aB44","bringhurst-typography":"Pa2/aB7P","visual-literacy":"Pa2/aBA2","albers-color":"Pa2/aBDX","wada-color":"Pa2/aBI3","kare-icons":"Pa2/aBN8","rams-design":"Pa3/aBTP","rand-form-function":"Pa3/aBZE","ibm-design-guide":"Pa3/aC32","vignelli-wayfinding":"Pa3/aC8D","sbb-design-system":"Pa3/aCE9","teenage-engineering":"Pa3/aCKA","tufte-information-design":"Pa4/a4X6","hara-designing-design":"Pa4/a567","norman-affordances":"Pa4/a5GF","krug-usability":"Pa4/a5S9","apple-hig":"Pa4/a62R","bloomberg-density":"Pa4/a69Q","fluid-interfaces":"Pa5/aA9V","inventing-on-principle":"Pa5/aADU","refactoring-ui":"Pa5/aAJT","linear-keyboard-ui":"Pa5/aANM","stripe-docs-checkout":"Pa5/aATD","ai-for-ui":"Pa5/aAYB","dimensional-icons":"Pa6/aCW2","table-behaviors":"Pa7/aHR4","hover-intent":"Pa7/aI13","drag-physics":"Pa7/aI7J","toast-stack":"Pa7/aIHU","list-motion":"Pa7/aISQ","interaction-states":"Pa7/aJ4G","surface-morph":"Pa8/aKEF","perceived-speed":"Pa8/aKJQ","text-motion":"Pa8/aKPO","line-illustrations":"Pa8/aKV1","ui-casing":"Pa8/aL1Y"}
+// Paper reference links: 38 skills/sections (24 canon + Dimensional Icons appendix + 11 behavior skills + the Transitions.dev motion and Make Interfaces Feel Better exhibits in the Pa8 section).
+const paperRefPaths = {"swiss-grids":"Pa2/aB44","bringhurst-typography":"Pa2/aB7P","visual-literacy":"Pa2/aBA2","albers-color":"Pa2/aBDX","wada-color":"Pa2/aBI3","kare-icons":"Pa2/aBN8","rams-design":"Pa3/aBTP","rand-form-function":"Pa3/aBZE","ibm-design-guide":"Pa3/aC32","vignelli-wayfinding":"Pa3/aC8D","sbb-design-system":"Pa3/aCE9","teenage-engineering":"Pa3/aCKA","tufte-information-design":"Pa4/a4X6","hara-designing-design":"Pa4/a567","norman-affordances":"Pa4/a5GF","krug-usability":"Pa4/a5S9","apple-hig":"Pa4/a62R","bloomberg-density":"Pa4/a69Q","fluid-interfaces":"Pa5/aA9V","inventing-on-principle":"Pa5/aADU","refactoring-ui":"Pa5/aAJT","linear-keyboard-ui":"Pa5/aANM","stripe-docs-checkout":"Pa5/aATD","ai-for-ui":"Pa5/aAYB","dimensional-icons":"Pa6/aCW2","table-behaviors":"Pa7/aHR4","hover-intent":"Pa7/aI13","drag-physics":"Pa7/aI7J","toast-stack":"Pa7/aIHU","list-motion":"Pa7/aISQ","interaction-states":"Pa7/aJ4G","surface-morph":"Pa8/aKEF","perceived-speed":"Pa8/aKJQ","text-motion":"Pa8/aKPO","line-illustrations":"Pa8/aKV1","ui-casing":"Pa8/aL1Y","transitions-dev":"Pa8","make-interfaces-feel-better":"Pa8"}
+// These two link to the Pa8 exhibit section with their upstream-prescribed one-line reference (no extra paper_open_file clause).
+const paperRefsWithoutOpenClause = new Set(['transitions-dev', 'make-interfaces-feel-better'])
 let paperRefsOk = 0
 for (const [slug, path] of Object.entries(paperRefPaths)) {
   const body = await readFile(`skills/${slug}/SKILL.md`, 'utf8')
   const url = 'https://app.paper.design/file/01MA60STA2C4S5GWVG9T4MCFCS/' + path
-  const ok = body.includes('**Paper reference:**') && body.includes(url) && body.includes('paper_open_file')
+  const ok = body.includes('**Paper reference:**') && body.includes(url) && (paperRefsWithoutOpenClause.has(slug) || body.includes('paper_open_file'))
   if (ok) paperRefsOk++
   else check('Paper reference link: ' + slug, false, url)
 }
-check('Paper reference links exist for all 36 skills', paperRefsOk === 36, paperRefsOk + '/36')
+check('Paper reference links exist for all 38 skills', paperRefsOk === 38, paperRefsOk + '/38')
+// Transitions.dev skill: vendored verbatim from pinned upstream commit under the Transitions.dev License (not MIT).
+const transitionsSkill = await readFile('skills/transitions-dev/SKILL.md', 'utf8')
+check('transitions-dev has frontmatter name', /^---\s*\nname: transitions-dev\s*\n/.test(transitionsSkill))
+check('transitions-dev is model-invocable', !/^disable-model-invocation:/m.test(transitionsSkill.split('---')[1] ?? ''))
+check('transitions-dev keeps the upstream SKILL.md body', transitionsSkill.includes('Fifty-one portable CSS transitions') && transitionsSkill.includes('## Motion tokens') && ['reveal', 'review', 'apply', 'refine'].every(cmd => transitionsSkill.includes('### transitions ' + cmd)))
+check('skills registry lists transitions-dev', skillsSource.includes("'transitions-dev'"))
+const transitionsEntries = (await readdir('skills/transitions-dev')).sort()
+const transitionsRefs = transitionsEntries.filter(f => /^\d{2}-[a-z0-9-]+\.md$/.test(f))
+check('transitions-dev bundles 54 numbered references', transitionsRefs.length === 54, 'got ' + transitionsRefs.length)
+check('transitions-dev bundles _root.css, LICENSE.txt and NOTICE.md', ['_root.css', 'LICENSE.txt', 'NOTICE.md'].every(f => transitionsEntries.includes(f)))
+const transitionsRoot = await readFile('skills/transitions-dev/_root.css', 'utf8')
+check('transitions-dev _root.css carries semantic motion tokens', transitionsRoot.includes('--duration-fast:') && transitionsRoot.includes('--ease-smooth-out:'))
+const transitionsLinked = new Set()
+for (const [, ref] of transitionsSkill.matchAll(/\]\(\.\/([^)]+)\)/g)) {
+  const exists = await access('skills/transitions-dev/' + ref).then(() => true, () => false)
+  if (!exists) check('transitions-dev local link resolves: ' + ref, false)
+  else transitionsLinked.add(ref)
+}
+check('transitions-dev local reference links resolve', transitionsLinked.size >= 52 && transitionsLinked.has('_root.css') && transitionsLinked.has('54-table-sort-reorder.md'), 'resolved=' + transitionsLinked.size)
+const transitionsLicense = await readFile('skills/transitions-dev/LICENSE.txt', 'utf8')
+check('transitions-dev LICENSE is the Transitions.dev License with Jakub Antalik copyright, not MIT', transitionsLicense.includes('Transitions.dev License') && transitionsLicense.includes('Jakub Antalik') && transitionsLicense.includes('you may not repackage') && !/MIT License/.test(transitionsLicense))
+const transitionsNotice = await readFile('skills/transitions-dev/NOTICE.md', 'utf8')
+check('transitions-dev NOTICE records upstream URL, author, commit SHA, license and changes', ['Jakubantalik/transitions.dev', 'Jakub Antalik', 'c9e195088f3d7018d29f859e0e6d1d7d8634355a', 'Transitions.dev License', 'not MIT', 'Changes for dsh-paper-design'].every(s => transitionsNotice.includes(s)))
+// Make Interfaces Feel Better: official MIT skill vendored from a pinned upstream commit.
+const mifbSkill = await readFile('skills/make-interfaces-feel-better/SKILL.md', 'utf8')
+check('make-interfaces-feel-better has frontmatter name', /^---\s*\nname: make-interfaces-feel-better\s*\n/.test(mifbSkill))
+check('make-interfaces-feel-better is model-invocable', !/^disable-model-invocation:/m.test(mifbSkill.split('---')[1] ?? ''))
+check('make-interfaces-feel-better keeps the upstream SKILL.md body', mifbSkill.includes('## Core Principles') && mifbSkill.includes('## Review Output Format') && mifbSkill.includes('up to 5 high or medium findings') && mifbSkill.includes('up to 15 findings'))
+check('skills registry lists make-interfaces-feel-better', skillsSource.includes("'make-interfaces-feel-better'"))
+const mifbRefs = ['animations.md', 'feedback.md', 'icons.md', 'interactions.md', 'performance.md', 'review.md', 'surfaces.md', 'typography.md']
+const mifbEntries = (await readdir('skills/make-interfaces-feel-better')).sort()
+check('make-interfaces-feel-better bundles its 8 markdown references, LICENSE, NOTICE.md, SKILL.md and agents/', [...mifbRefs, 'LICENSE', 'NOTICE.md', 'SKILL.md', 'agents'].every(f => mifbEntries.includes(f)), mifbEntries.join(','))
+const mifbMetadata = await readFile('skills/make-interfaces-feel-better/agents/openai.yaml', 'utf8')
+check('make-interfaces-feel-better keeps upstream agent metadata', mifbMetadata.includes('Make Interfaces Feel Better'))
+const mifbLinked = new Set()
+for (const [, ref] of mifbSkill.matchAll(/\]\(([^)]+\.md)\)/g)) {
+  const exists = await access('skills/make-interfaces-feel-better/' + ref).then(() => true, () => false)
+  if (!exists) check('make-interfaces-feel-better local link resolves: ' + ref, false)
+  else mifbLinked.add(ref)
+}
+check('make-interfaces-feel-better reference links resolve', mifbRefs.every(ref => mifbLinked.has(ref)), 'resolved=' + mifbLinked.size)
+const mifbLicense = await readFile('skills/make-interfaces-feel-better/LICENSE', 'utf8')
+check('make-interfaces-feel-better LICENSE is MIT with Jakub Krehel copyright', mifbLicense.includes('MIT License') && mifbLicense.includes('Copyright (c) 2026 Jakub Krehel'))
+const mifbNotice = await readFile('skills/make-interfaces-feel-better/NOTICE.md', 'utf8')
+check('make-interfaces-feel-better NOTICE records upstream URL, author, commit SHA, MIT license and changes', ['jakubkrehel/make-interfaces-feel-better', 'Jakub Krehel', '2a1d3affe5ba207b68e084feef52b3254e9f7485', 'MIT License', 'Changes for dsh-paper-design'].every(s => mifbNotice.includes(s)))
 const noAiSlop = await readFile('skills/no-ai-design-slop/SKILL.md', 'utf8')
 check('no-ai-design-slop has frontmatter name', /^---\s*\nname: no-ai-design-slop\s*\n/.test(noAiSlop))
 check('no-ai-design-slop has the DSH Paper note', noAiSlop.includes('**In dsh-paper-design:**') && noAiSlop.includes('paper_get_screenshot'))

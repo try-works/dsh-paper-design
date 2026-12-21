@@ -246,6 +246,14 @@ describe('skill-awareness reminder copy', () => {
     expect(buildSkillAwarenessText(3)).toContain(SKILL_AWARENESS_MARKER)
     expect(SKILL_AWARENESS_TEXT).toBe(buildSkillAwarenessText())
   })
+
+  it('reports the 72-skill bundle, including both new skills, with the routing index first', () => {
+    expect(BUNDLED_SKILLS).toHaveLength(72)
+    expect(BUNDLED_SKILLS[0]).toBe('design-skill-index')
+    expect(BUNDLED_SKILLS).toContain('transitions-dev')
+    expect(BUNDLED_SKILLS).toContain('make-interfaces-feel-better')
+    expect(SKILL_AWARENESS_TEXT).toContain('ships 72 skills')
+  })
 })
 
 /** Ask the OS for a free port, then release it so it starts closed (Paper unavailable). */
