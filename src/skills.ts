@@ -105,6 +105,8 @@ export const BUNDLED_SKILLS: readonly string[] = [
   'transitions-dev',
   // Jakub Krehel's official Make Interfaces Feel Better skill for interface-polish details (MIT), bundled verbatim with its references, LICENSE and NOTICE.md.
   'make-interfaces-feel-better',
+  // Batuhan Karasakal's ux-writing skill for interface copy, content design, glossaries and voice (MIT), bundled with its zero-dependency scripts, example, LICENSE and NOTICE.md.
+  'ux-writing',
 ]
 
 /** Root of the skills directory, used as a resourceBase for reference files. */

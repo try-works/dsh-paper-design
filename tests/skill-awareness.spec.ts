@@ -247,12 +247,13 @@ describe('skill-awareness reminder copy', () => {
     expect(SKILL_AWARENESS_TEXT).toBe(buildSkillAwarenessText())
   })
 
-  it('reports the 72-skill bundle, including both new skills, with the routing index first', () => {
-    expect(BUNDLED_SKILLS).toHaveLength(72)
+  it('reports the 73-skill bundle, including all new skills, with the routing index first', () => {
+    expect(BUNDLED_SKILLS).toHaveLength(73)
     expect(BUNDLED_SKILLS[0]).toBe('design-skill-index')
     expect(BUNDLED_SKILLS).toContain('transitions-dev')
     expect(BUNDLED_SKILLS).toContain('make-interfaces-feel-better')
-    expect(SKILL_AWARENESS_TEXT).toContain('ships 72 skills')
+    expect(BUNDLED_SKILLS).toContain('ux-writing')
+    expect(SKILL_AWARENESS_TEXT).toContain('ships 73 skills')
   })
 })
 

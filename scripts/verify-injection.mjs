@@ -93,11 +93,11 @@ check('skill reminder states the load-before-work mandate',
   SKILL_AWARENESS_TEXT.includes('MUST load them with the `skill` tool')
   && SKILL_AWARENESS_TEXT.includes('BEFORE any design, frontend/UI, or Paper work')
   && SKILL_AWARENESS_TEXT.includes('never rely on memory or act first'))
-check('bundled skill registry has 72 skills, index first, including transitions-dev and make-interfaces-feel-better',
-  BUNDLED_SKILLS.length === 72 && BUNDLED_SKILLS[0] === 'design-skill-index' && BUNDLED_SKILLS.includes('transitions-dev') && BUNDLED_SKILLS.includes('make-interfaces-feel-better'),
+check('bundled skill registry has 73 skills, index first, including transitions-dev, make-interfaces-feel-better and ux-writing',
+  BUNDLED_SKILLS.length === 73 && BUNDLED_SKILLS[0] === 'design-skill-index' && ['transitions-dev', 'make-interfaces-feel-better', 'ux-writing'].every(skill => BUNDLED_SKILLS.includes(skill)),
   'count=' + BUNDLED_SKILLS.length)
-check('skill reminder count matches the bundled skill list and says ships 72 skills',
-  SKILL_AWARENESS_TEXT.includes(`ships ${BUNDLED_SKILLS.length} skills`) && SKILL_AWARENESS_TEXT.includes('ships 72 skills'))
+check('skill reminder count matches the bundled skill list and says ships 73 skills',
+  SKILL_AWARENESS_TEXT.includes(`ships ${BUNDLED_SKILLS.length} skills`) && SKILL_AWARENESS_TEXT.includes('ships 73 skills'))
 const requiredSkills = [
   'design-skill-index', 'paper-design', 'paper-components', 'paper-component-patterns',
   'paper-image-generation', 'code-to-design', 'design-to-code', 'ui-research',

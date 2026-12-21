@@ -131,10 +131,10 @@ check('dimensional-icons LICENSE is MIT with Batuhan Karasakal copyright', dimen
 check('dimensional-icons NOTICE records source and changes', dimensionalNotice.includes('batuhankarasakal/Skills') && dimensionalNotice.includes('Changes for dsh-paper-design'))
 check('skills registry lists dimensional-icons', skillsSource.includes("'dimensional-icons'"))
 
-// Paper reference links: 38 skills/sections (24 canon + Dimensional Icons appendix + 11 behavior skills + the Transitions.dev motion and Make Interfaces Feel Better exhibits in the Pa8 section).
-const paperRefPaths = {"swiss-grids":"Pa2/aB44","bringhurst-typography":"Pa2/aB7P","visual-literacy":"Pa2/aBA2","albers-color":"Pa2/aBDX","wada-color":"Pa2/aBI3","kare-icons":"Pa2/aBN8","rams-design":"Pa3/aBTP","rand-form-function":"Pa3/aBZE","ibm-design-guide":"Pa3/aC32","vignelli-wayfinding":"Pa3/aC8D","sbb-design-system":"Pa3/aCE9","teenage-engineering":"Pa3/aCKA","tufte-information-design":"Pa4/a4X6","hara-designing-design":"Pa4/a567","norman-affordances":"Pa4/a5GF","krug-usability":"Pa4/a5S9","apple-hig":"Pa4/a62R","bloomberg-density":"Pa4/a69Q","fluid-interfaces":"Pa5/aA9V","inventing-on-principle":"Pa5/aADU","refactoring-ui":"Pa5/aAJT","linear-keyboard-ui":"Pa5/aANM","stripe-docs-checkout":"Pa5/aATD","ai-for-ui":"Pa5/aAYB","dimensional-icons":"Pa6/aCW2","table-behaviors":"Pa7/aHR4","hover-intent":"Pa7/aI13","drag-physics":"Pa7/aI7J","toast-stack":"Pa7/aIHU","list-motion":"Pa7/aISQ","interaction-states":"Pa7/aJ4G","surface-morph":"Pa8/aKEF","perceived-speed":"Pa8/aKJQ","text-motion":"Pa8/aKPO","line-illustrations":"Pa8/aKV1","ui-casing":"Pa8/aL1Y","transitions-dev":"Pa8","make-interfaces-feel-better":"Pa8"}
-// These two link to the Pa8 exhibit section with their upstream-prescribed one-line reference (no extra paper_open_file clause).
-const paperRefsWithoutOpenClause = new Set(['transitions-dev', 'make-interfaces-feel-better'])
+// Paper reference links: 39 skills/sections (24 canon + Dimensional Icons appendix + 11 behavior skills + the Transitions.dev motion, Make Interfaces Feel Better and UX Writing exhibits in the Pa8 section).
+const paperRefPaths = {"swiss-grids":"Pa2/aB44","bringhurst-typography":"Pa2/aB7P","visual-literacy":"Pa2/aBA2","albers-color":"Pa2/aBDX","wada-color":"Pa2/aBI3","kare-icons":"Pa2/aBN8","rams-design":"Pa3/aBTP","rand-form-function":"Pa3/aBZE","ibm-design-guide":"Pa3/aC32","vignelli-wayfinding":"Pa3/aC8D","sbb-design-system":"Pa3/aCE9","teenage-engineering":"Pa3/aCKA","tufte-information-design":"Pa4/a4X6","hara-designing-design":"Pa4/a567","norman-affordances":"Pa4/a5GF","krug-usability":"Pa4/a5S9","apple-hig":"Pa4/a62R","bloomberg-density":"Pa4/a69Q","fluid-interfaces":"Pa5/aA9V","inventing-on-principle":"Pa5/aADU","refactoring-ui":"Pa5/aAJT","linear-keyboard-ui":"Pa5/aANM","stripe-docs-checkout":"Pa5/aATD","ai-for-ui":"Pa5/aAYB","dimensional-icons":"Pa6/aCW2","table-behaviors":"Pa7/aHR4","hover-intent":"Pa7/aI13","drag-physics":"Pa7/aI7J","toast-stack":"Pa7/aIHU","list-motion":"Pa7/aISQ","interaction-states":"Pa7/aJ4G","surface-morph":"Pa8/aKEF","perceived-speed":"Pa8/aKJQ","text-motion":"Pa8/aKPO","line-illustrations":"Pa8/aKV1","ui-casing":"Pa8/aL1Y","transitions-dev":"Pa8","make-interfaces-feel-better":"Pa8","ux-writing":"Pa8"}
+// These link to the Pa8 exhibit section with their upstream-prescribed one-line reference (no extra paper_open_file clause).
+const paperRefsWithoutOpenClause = new Set(['transitions-dev', 'make-interfaces-feel-better', 'ux-writing'])
 let paperRefsOk = 0
 for (const [slug, path] of Object.entries(paperRefPaths)) {
   const body = await readFile(`skills/${slug}/SKILL.md`, 'utf8')
@@ -143,7 +143,7 @@ for (const [slug, path] of Object.entries(paperRefPaths)) {
   if (ok) paperRefsOk++
   else check('Paper reference link: ' + slug, false, url)
 }
-check('Paper reference links exist for all 38 skills', paperRefsOk === 38, paperRefsOk + '/38')
+check('Paper reference links exist for all 39 skills', paperRefsOk === 39, paperRefsOk + '/39')
 // Transitions.dev skill: vendored verbatim from pinned upstream commit under the Transitions.dev License (not MIT).
 const transitionsSkill = await readFile('skills/transitions-dev/SKILL.md', 'utf8')
 check('transitions-dev has frontmatter name', /^---\s*\nname: transitions-dev\s*\n/.test(transitionsSkill))
@@ -189,6 +189,26 @@ const mifbLicense = await readFile('skills/make-interfaces-feel-better/LICENSE',
 check('make-interfaces-feel-better LICENSE is MIT with Jakub Krehel copyright', mifbLicense.includes('MIT License') && mifbLicense.includes('Copyright (c) 2026 Jakub Krehel'))
 const mifbNotice = await readFile('skills/make-interfaces-feel-better/NOTICE.md', 'utf8')
 check('make-interfaces-feel-better NOTICE records upstream URL, author, commit SHA, MIT license and changes', ['jakubkrehel/make-interfaces-feel-better', 'Jakub Krehel', '2a1d3affe5ba207b68e084feef52b3254e9f7485', 'MIT License', 'Changes for dsh-paper-design'].every(s => mifbNotice.includes(s)))
+// ux-writing: Batuhan Karasakal's MIT content-design skill vendored from a pinned upstream commit.
+const uxSkill = await readFile('skills/ux-writing/SKILL.md', 'utf8')
+check('ux-writing has frontmatter name', /^---\s*\nname: ux-writing\s*\n/.test(uxSkill))
+check('ux-writing is model-invocable', !/^disable-model-invocation:/m.test(uxSkill.split('---')[1] ?? ''))
+check('ux-writing keeps the upstream SKILL.md body', ['## The moments', '## The style', '## Workflow', '## Runtime reference', '## Checker reference', 'Intl.PluralRules'].every(s => uxSkill.includes(s)))
+check('skills registry lists ux-writing', skillsSource.includes("'ux-writing'"))
+for (const file of ['SKILL.md', 'LICENSE', 'NOTICE.md', 'agents/openai.yaml', 'examples/ux-writing.json', 'scripts/check-ux-writing.mjs', 'scripts/ux-writing.js']) {
+  const ok = await access('skills/ux-writing/' + file).then(() => true, () => false)
+  check('ux-writing bundles ' + file, ok)
+}
+const uxExample = JSON.parse(await readFile('skills/ux-writing/examples/ux-writing.json', 'utf8'))
+check('ux-writing example glossary has terms, names and ignore lists', typeof uxExample.terms === 'object' && Array.isArray(uxExample.names) && Array.isArray(uxExample.ignore) && uxExample.terms['sign in']?.includes('log in'))
+const uxRuntime = await readFile('skills/ux-writing/scripts/ux-writing.js', 'utf8')
+check('ux-writing runtime exports its builders, linter and scanner', ['button', 'confirm', 'error', 'empty', 'toast', 'plural', 'lint', 'fix', 'glossary', 'scan', 'overlay'].every(name => new RegExp('^export function ' + name + '\\b', 'm').test(uxRuntime)))
+const uxChecker = await readFile('skills/ux-writing/scripts/check-ux-writing.mjs', 'utf8')
+check('ux-writing checker is a zero-dependency CLI with rule, JSON and CI flags', uxChecker.startsWith('#!/usr/bin/env node') && ['--only', '--json', '--check', '--all'].every(flag => uxChecker.includes(flag)) && uxChecker.includes('ux-writing.js'))
+const uxLicense = await readFile('skills/ux-writing/LICENSE', 'utf8')
+check('ux-writing LICENSE is MIT with Batuhan Karasakal copyright', uxLicense.includes('MIT License') && uxLicense.includes('Copyright (c) 2026 Batuhan Karasakal'))
+const uxNotice = await readFile('skills/ux-writing/NOTICE.md', 'utf8')
+check('ux-writing NOTICE records source URL, author, commit SHA, MIT license and changes', ['https://www.itsbatu.com/skills/ux-writing/', 'batuhankarasakal/Skills', 'Batuhan Karasakal', '13b8cc03768e03fa30c6b4f65ff233ab5667dac5', 'MIT License', 'Changes for dsh-paper-design'].every(s => uxNotice.includes(s)))
 const noAiSlop = await readFile('skills/no-ai-design-slop/SKILL.md', 'utf8')
 check('no-ai-design-slop has frontmatter name', /^---\s*\nname: no-ai-design-slop\s*\n/.test(noAiSlop))
 check('no-ai-design-slop has the DSH Paper note', noAiSlop.includes('**In dsh-paper-design:**') && noAiSlop.includes('paper_get_screenshot'))

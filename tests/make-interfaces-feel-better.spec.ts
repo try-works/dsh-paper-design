@@ -37,13 +37,13 @@ describe('make-interfaces-feel-better bundled skill', () => {
   const registrations = registerBundle()
   const skill = registrations.find(entry => entry.name === 'make-interfaces-feel-better')
 
-  it('is registered in the final 72-skill bundle alongside transitions-dev', () => {
-    expect(BUNDLED_SKILLS).toHaveLength(72)
+  it('is registered in the final 73-skill bundle alongside transitions-dev and ux-writing', () => {
+    expect(BUNDLED_SKILLS).toHaveLength(73)
     expect(BUNDLED_SKILLS[0]).toBe('design-skill-index')
     expect(BUNDLED_SKILLS).toContain('transitions-dev')
     expect(BUNDLED_SKILLS).toContain('make-interfaces-feel-better')
     expect(registrations.map(entry => entry.name)).toEqual([...BUNDLED_SKILLS])
-    expect(registrations).toHaveLength(72)
+    expect(registrations).toHaveLength(73)
   })
 
   it('parses its folded YAML frontmatter description and stays model-invocable', () => {
@@ -58,9 +58,9 @@ describe('make-interfaces-feel-better bundled skill', () => {
     expect(raw).toMatch(/^description: >-\n(?:  .+\n)+---/m)
   })
 
-  it('makes the every-turn awareness copy report the final 72-skill count', () => {
-    expect(SKILL_AWARENESS_TEXT).toContain('ships 72 skills')
-    expect(SKILL_AWARENESS_TEXT).toBe(buildSkillAwarenessText(72))
+  it('makes the every-turn awareness copy report the final 73-skill count', () => {
+    expect(SKILL_AWARENESS_TEXT).toContain('ships 73 skills')
+    expect(SKILL_AWARENESS_TEXT).toBe(buildSkillAwarenessText(73))
   })
 
   it('resolves every reference and the agent metadata through its resourceBase directory', () => {

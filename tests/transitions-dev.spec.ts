@@ -31,12 +31,12 @@ describe('transitions-dev bundled skill', () => {
   const registrations = registerBundle()
   const skill = registrations.find(entry => entry.name === 'transitions-dev')
 
-  it('is registered in the 72-skill bundle with design-skill-index first', () => {
-    expect(BUNDLED_SKILLS).toHaveLength(72)
+  it('is registered in the 73-skill bundle with design-skill-index first', () => {
+    expect(BUNDLED_SKILLS).toHaveLength(73)
     expect(BUNDLED_SKILLS[0]).toBe('design-skill-index')
     expect(BUNDLED_SKILLS).toContain('transitions-dev')
     expect(registrations.map(entry => entry.name)).toEqual([...BUNDLED_SKILLS])
-    expect(registrations).toHaveLength(72)
+    expect(registrations).toHaveLength(73)
   })
 
   it('parses its long single-line frontmatter description, license note and model invocation', () => {
@@ -55,9 +55,9 @@ describe('transitions-dev bundled skill', () => {
     expect(raw).toContain('license: Free for personal and commercial use; see LICENSE.txt (no redistribution of the library itself)')
   })
 
-  it('makes the every-turn awareness copy report the real 72-skill count', () => {
-    expect(SKILL_AWARENESS_TEXT).toContain('ships 72 skills')
-    expect(SKILL_AWARENESS_TEXT).toBe(buildSkillAwarenessText(72))
+  it('makes the every-turn awareness copy report the real 73-skill count', () => {
+    expect(SKILL_AWARENESS_TEXT).toContain('ships 73 skills')
+    expect(SKILL_AWARENESS_TEXT).toBe(buildSkillAwarenessText(73))
   })
 
   it('resolves SKILL.md and every linked reference through its resourceBase directory', () => {

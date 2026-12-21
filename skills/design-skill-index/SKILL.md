@@ -5,7 +5,7 @@ description: Start here to find and choose among all skills bundled with dsh-pap
 
 # dsh-paper-design — Skill Index
 
-This is the map for every skill bundled with the plugin: **71 skills plus this index** (72 total at the time of writing). Use it to choose what to load, then **read the chosen skill’s `SKILL.md`** before acting. The summaries here are orientation only.
+This is the map for every skill bundled with the plugin: **72 skills plus this index** (73 total at the time of writing). Use it to choose what to load, then **read the chosen skill’s `SKILL.md`** before acting. The summaries here are orientation only.
 
 ## How to choose
 
@@ -19,7 +19,7 @@ This is the map for every skill bundled with the plugin: **71 skills plus this i
 >
 > **Review without stealing focus:** never use computer use / GUI automation to review Paper designs — it takes over the user’s desktop and steals their attention. Use the Paper MCP (`paper_get_screenshot`, `paper_get_jsx`, `paper_get_computed_styles`, `paper_get_basic_info`, `get_node_info`) or programmatic pixel checks instead. For web UI, use a headless browser or background browser automation, not foreground GUI. Only use the foreground when the user explicitly asks, and warn that it will take focus first.
 
-> **Paper references:** the canon, appendix, behavior skills, Transitions.dev, and Make Interfaces Feel Better open with a **Paper reference** link to their before/after exhibit in *The Canon at Work* (Paper file `01MA60STA2C4S5GWVG9T4MCFCS`, 7 sections). Open it with `paper_open_file` when you need to see the intended outcome, not just read the rule.
+> **Paper references:** the canon, appendix, behavior skills, Transitions.dev, Make Interfaces Feel Better, and UX Writing open with a **Paper reference** link to their before/after exhibit in *The Canon at Work* (Paper file `01MA60STA2C4S5GWVG9T4MCFCS`, 7 sections). Open it with `paper_open_file` when you need to see the intended outcome, not just read the rule.
 
 ## Quick routes
 
@@ -35,7 +35,7 @@ This is the map for every skill bundled with the plugin: **71 skills plus this i
 | Adding or fixing motion | `animate`, `choreograph`, or `gestures` on the web; `animate-expo` on React Native / Expo; `transitions-dev` for a named, ready-made CSS transition | `apple-design` or `fluid-interfaces` for feel; verify with `animation-performance` and `interrupt-ui` | Name the motion problem first: one animation, coordinated sequence, direct manipulation, mobile implementation, or a standard UI moment (menus/dropdowns, modals, toasts, lists, buttons, tabs) that `transitions-dev` already ships as tuned `t-*` CSS. |
 | Building interactive UI behavior in code | `interaction-states` plus the matching runtime below | `table-behaviors`, `hover-intent`, `drag-physics`, `toast-stack`, `list-motion`, `surface-morph`, `perceived-speed`, or `text-motion` | Each behavior skill ships a zero-dependency runtime and checker for one exact interaction. Start with the matching behavior, then use `interaction-states` for the control-level feedback. |
 | Drawing spot illustrations for cards or empty states | `line-illustrations` | `visual-literacy` or `rand-form-function` for art direction | Linear-style monochrome isometric line art from bounded JSON geometry to clean light/dark SVG. For rendered 3D sets use `dimensional-icons`; for tiny UI symbols use `kare-icons`. |
-| Writing or editing interface copy | `antislop-copywriting` | `ui-casing` for letter-case consistency; `no-ai-design-slop` | The copy skill removes AI-writing tells and invented claims; `ui-casing` keeps buttons, titles, tabs, and labels in one found-and-written casing convention. The no-ai gate checks the copy in visible context. |
+| Writing or editing interface copy | `ux-writing` | `antislop-copywriting` for headlines, CTAs, and prose; `ui-casing` for letter-case consistency; `no-ai-design-slop` | `ux-writing` sets the words for each moment (buttons, errors, confirmations, toasts, empty states) with budgets, voice, and glossary, and ships a copy linter/builder; `antislop-copywriting` removes AI-writing tells and invented claims; `ui-casing` keeps buttons, titles, tabs, and labels in one found-and-written casing convention; the no-ai gate checks the copy in visible context. |
 | Reviewing or auditing a design | `audit-ai-design-slop` (read-only) | `no-ai-design-slop` only if fixing; one canon lens; `antislop-copywriting` for copy | The audit produces evidence and priorities without redesigning. Keep it read-only unless the user asks for fixes. Review via Paper MCP screenshots or a headless/background browser — never computer use. |
 | Polishing or hardening before ship | `polish` | `break-ui`, `fix-layout-shift`, `mobile-native`, `emil-design-eng`; `make-interfaces-feel-better` for a detail-focused review or polish pass | `polish` runs its five steps in order and includes the review-animations guidance it needs. Use `make-interfaces-feel-better` when the interface feels off at the detail level: it makes the smallest change per symptom or runs an evidence-backed quick/full review across interactions, feedback, animations, surfaces, typography, icons, and performance. |
 | Building AI or agent-facing UI | `ai-for-ui` | `inventing-on-principle`, `no-ai-design-slop`, `antislop-copywriting` | AI for UI turns taste into checkable rules; Inventing on Principle tightens the act-render-inspect loop; the gates keep the output specific. |
@@ -67,6 +67,14 @@ These are core quality skills, not decoration. Run the passive gate during UI wo
 | `no-ai-design-slop` | Passively during any UI design, build, edit, or review; explicitly when the user asks for an anti-slop cleanup. | Catches reflex defaults, incoherent choices, and established UI defects with a removal-first test while preserving the chosen art direction. | `antislop-copywriting`; `audit-ai-design-slop` when a formal review is requested. |
 | `audit-ai-design-slop` | The user wants evidence-backed design feedback, an anti-slop review, or a removal-first cleanup plan without a speculative redesign. | Produces prioritized, evidence-backed findings and explicit unknowns without editing the artifact or forcing a new art direction. | Follow with `no-ai-design-slop` only if the user asks for fixes; add one canon lens for craft judgment. |
 | `antislop-copywriting` | Writing or editing interface prose: headings, labels, CTAs, tone, value propositions, errors, empty states, onboarding copy. | Removes AI-writing patterns and empty claims, keeps facts honest, and sharpens CTAs. Read its bundled `<this-skill>/antislop.md` core before applying the checklist. | `no-ai-design-slop`; add the relevant domain skill (e.g. `stripe-docs-checkout`) for terminology and flow. |
+
+### UX writing and content design (1 skill)
+
+Moment-by-moment interface copy, terminology, and voice. Use it when the words are the interface: labels, errors, confirmations, empty states, toasts, onboarding, and locale files.
+
+| Skill | Use it when | Why / what it gives you | Pair with |
+|---|---|---|---|
+| `ux-writing` | Any interface copy: buttons and CTAs, errors and validation, confirmations and destructive dialogs, toasts, empty states, onboarding, menus, labels, placeholders, tooltips, glossaries and locale files; or when copy feels off, confusing, or robotic. | Rules and budgets per moment, Sentence case and voice/tone guidance, a zero-dependency builder (`button`, `confirm`, `error`, `empty`, `toast`, `plural`, `lint`, `scan`, `overlay`), a checker (`check-ux-writing.mjs`) for JSX/TSX, Vue, Svelte, Astro, HTML, and locale files, plus glossary and voice. | `ui-casing`, `antislop-copywriting`; `stripe-docs-checkout` or `refactoring-ui` when relevant. |
 
 ### Research, choices, and validation (6 skills)
 
